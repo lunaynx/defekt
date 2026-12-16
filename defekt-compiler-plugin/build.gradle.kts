@@ -4,6 +4,12 @@ plugins {
 
 dependencies {
     compileOnly(libs.kotlin.compilerEmbeddable)
+    api(projects.defektApi)
+    implementation(projects.defektCore)
+    implementation(projects.defektUtils)
+
     testImplementation(libs.kotlin.compilerEmbeddable)
+    testImplementation(projects.defektTest)
+    testImplementation(projects.defektTestAssertj)
     testImplementation(libs.assertj.core)
 }

@@ -4,10 +4,12 @@ plugins {
 }
 
 dependencies {
-    compileOnly(projects.detektApi)
+    compileOnly(projects.defektApi)
+    compileOnly(libs.kotlin.compilerEmbeddable)
     api(libs.assertj.coreMinimum)
 
-    testImplementation(testFixtures(projects.detektApi))
-    testImplementation(projects.detektTestUtils)
+    testImplementation(projects.defektApi)
+    testImplementation(projects.defektTest)
+    testImplementation(libs.kotlin.compilerEmbeddable)
     testImplementation(libs.opentest4j)
 }

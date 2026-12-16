@@ -1,28 +1,23 @@
+import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
+
 plugins {
     id("module")
     id("public-api")
 }
 
 dependencies {
-    implementation(projects.detektParser)
-    implementation(libs.jetbrains.annotations)
-    implementation(libs.kotlin.analysisApiImplementation)
-
-    api(libs.kotlin.analysisApiIntellijApiSurfaceComponents)
-    api(libs.kotlin.analysisApiSurface)
-    implementation(libs.kotlin.analysisApiStandaloneSurface)
-    runtimeOnly(libs.kotlin.analysisApiStandaloneImplementation)
+    api(libs.kotlin.compilerEmbeddable)
 
     testImplementation(libs.assertj.core)
-    testImplementation(projects.detektTestJunit)
 }
 
 kotlin {
-    @OptIn(org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation::class)
+    // kotlin binary compatibility validation is experimental in kotlin 2.5
+    @OptIn(ExperimentalAbiValidation::class)
     abiValidation {
         filters {
             exclude {
-                byNames.add("dev.detekt.test.utils.internal.**")
+                byNames.add("dev.defekt.test.utils.internal.**")
             }
         }
     }
