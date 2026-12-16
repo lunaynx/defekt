@@ -1,4 +1,7 @@
 import org.gradle.plugin.compatibility.compatibility
+import org.jetbrains.kotlin.buildtools.api.ExperimentalBuildToolsApi
+import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
+import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 
 plugins {
     id("module")
@@ -18,6 +21,8 @@ buildConfig {
 
 dokka {
     dokkaSourceSets.configureEach {
+        apiVersion = "2.0"
+
         externalDocumentationLinks {
             create("gradle") {
                 url("https://docs.gradle.org/current/javadoc/")
@@ -36,10 +41,26 @@ val testKitRuntimeClasspath = configurations.resolvable("testKitRuntimeClasspath
     extendsFrom(testKitRuntimeOnly.get())
 }
 
-dependencies {
-    compileOnly(libs.kotlin.gradlePluginApi)
-    implementation(libs.sarif4k)
+kotlin {
+    // pin BTA compiler 2.4.21 so the Gradle plugin emits Kotlin 2.0 metadata compatible with Gradle 8.x and 9.x
+    @OptIn(ExperimentalBuildToolsApi::class, ExperimentalKotlinGradlePluginApi::class)
+    compilerVersion = "2.4.21"
 
+    compilerOptions {
+        apiVersion = KotlinVersion.KOTLIN_2_0
+        languageVersion = KotlinVersion.KOTLIN_2_0
+        freeCompilerArgs.add("-Xwarning-level=DEPRECATED_LANGUAGE_VERSION:disabled")
+    }
+}
+
+dependencies {
+    compileOnly(kotlin("stdlib"))
+    compileOnly(libs.kotlin.gradlePluginApi)
+    implementation(libs.sarif4k) {
+        exclude(group = "org.jetbrains.kotlin", module = "kotlin-stdlib")
+    }
+
+    testImplementation(kotlin("stdlib"))
     testImplementation(libs.assertj.core)
     testImplementation(libs.kotlin.gradle.plugin)
     testImplementation(gradleTestKit())
