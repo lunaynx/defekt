@@ -1,11 +1,12 @@
 package ruleset1
 
-import dev.detekt.api.ActiveByDefault
-import dev.detekt.api.RuleSet
-import dev.detekt.api.internal.DefaultRuleSetProvider
+import dev.defekt.api.ActiveByDefault
+import dev.defekt.api.RuleSet
+import dev.defekt.api.RuleSetId
+import dev.defekt.api.internal.DefaultRuleSetProvider
 
 /**
- * Description
+ * Description.
  */
 @ActiveByDefault(since = "1.0.0")
 class ComplexityProvider : DefaultRuleSetProvider {

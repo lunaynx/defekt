@@ -1,4 +1,4 @@
-rootProject.name = "detekt-gradle-plugin"
+rootProject.name = "defekt-gradle-plugin"
 
 pluginManagement {
     includeBuild("../build-logic")
@@ -17,14 +17,6 @@ dependencyResolutionManagement {
                 includeGroup("com.google.testing.platform")
             }
         }
-        exclusiveContent {
-            forRepository {
-                maven("https://repo.gradle.org/artifactory/libs-releases/")
-            }
-            filter {
-                includeModule("org.gradle.experimental", "gradle-public-api")
-            }
-        }
         mavenCentral()
     }
 
@@ -39,7 +31,7 @@ plugins {
     id("com.gradle.develocity") version "4.6.2"
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
     id("com.autonomousapps.build-health") version "3.21.0"
-    // Kotlin plugin must be added to classpath to support build-health analysis
+    // kotlin plugin must be on the classpath to support build-health analysis
     id("org.jetbrains.kotlin.jvm") version "2.5.0" apply false
 }
 
@@ -47,10 +39,9 @@ val isCiBuild = providers.environmentVariable("CI").isPresent
 
 develocity {
     buildScan {
-        // Publish to scans.gradle.com when `--scan` is used explicitly
         if (!gradle.startParameter.isBuildScan) {
             server = "https://community.develocity.cloud"
-            projectId = "detekt"
+            projectId = "defekt"
             publishing.onlyIf { it.isAuthenticated }
         }
 
@@ -58,7 +49,7 @@ develocity {
     }
 }
 
-// Ensure buildCache config is kept in sync with all builds (root, build-logic & detekt-gradle-plugin)
+// keep buildCache config in sync across root, build-logic, and defekt-gradle-plugin
 buildCache {
     local {
         isEnabled = !isCiBuild
