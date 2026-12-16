@@ -178,4 +178,39 @@ class UnreachableCodeSpec {
         """.trimIndent()
         assertThat(subject.lint(code)).hasSize(1)
     }
+
+    @Test
+    fun `does not report reachable inline call whose lambda always performs a non-local return`() {
+        val code = """
+            fun allExhausted(lock: Any, a: Boolean, b: Boolean): Boolean =
+                synchronized(lock) {
+                    if (a) return false
+                    if (b) return true else return false
+                }
+
+            fun withElvisRun(map: MutableMap<String, String>, id: String): String {
+                val value = map.remove(id) ?: run {
+                    println("missing")
+                    return ""
+                }
+                return value
+            }
+        """.trimIndent()
+        assertThat(subject.lint(code)).isEmpty()
+    }
+
+    @Test
+    fun `still reports unreachable call with lambda after return`() {
+        val code = """
+            fun invokeLater(block: () -> Unit) = block()
+
+            fun test() {
+                return
+                invokeLater {
+                    println("dead")
+                }
+            }
+        """.trimIndent()
+        assertThat(subject.lint(code)).hasSize(1)
+    }
 }

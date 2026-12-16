@@ -46,6 +46,7 @@ import org.jetbrains.kotlin.fir.types.FirTypeProjectionWithVariance
 import org.jetbrains.kotlin.fir.types.FirTypeRef
 import org.jetbrains.kotlin.fir.types.FirUserTypeRef
 import org.jetbrains.kotlin.fir.types.abbreviatedTypeOrSelf
+import org.jetbrains.kotlin.fir.types.customAnnotations
 import org.jetbrains.kotlin.fir.types.type
 import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
 import org.jetbrains.kotlin.name.ClassId
@@ -109,6 +110,7 @@ class UnusedImport(config: Config) :
         val identifier = fqName.shortName().asString()
         if (identifier in collector.namedReferencesInKDoc) return false
         if (fqName in collector.usedFqNames) return false
+        if (fqName in collector.nestedOuterFqNames && identifier in collector.referencedNames) return false
         if (resolveImportTargetFqNames(import, fqName).any { it in collector.usedFqNames }) return false
         if (identifier in collector.unresolvedNames) return false
         return true
@@ -159,6 +161,7 @@ class UnusedImport(config: Config) :
     ) : FirVisitorVoid() {
 
         val usedFqNames: MutableSet<FqName> = mutableSetOf()
+        val nestedOuterFqNames: MutableSet<FqName> = mutableSetOf()
         val referencedNames: MutableSet<String> = mutableSetOf()
         val unresolvedNames: MutableSet<String> = mutableSetOf()
         val namedReferencesInKDoc: MutableSet<String> = mutableSetOf()
@@ -269,10 +272,12 @@ class UnusedImport(config: Config) :
             val qualifierSymbol = resolvedQualifier.qualifierSymbol
             if (qualifierSymbol != null) {
                 val _ = usedFqNames.addAll(qualifierSymbol.fqNamesForImport())
+                recordOuterClassFqNames(qualifierSymbol.classId)
             }
             val accessedObject = resolvedQualifier.accessedObjectSymbol
             if (accessedObject != null) {
                 val _ = usedFqNames.addAll(accessedObject.fqNamesForImport())
+                recordOuterClassFqNames(accessedObject.classId)
             }
             if (qualifierSymbol == null && accessedObject == null) {
                 val unresolvedText = resolvedQualifier.relativeClassFqName?.pathSegments()?.firstOrNull()?.asString()
@@ -353,15 +358,33 @@ class UnusedImport(config: Config) :
         }
 
         private fun registerConeType(type: ConeKotlinType) {
+            for (annotation in type.customAnnotations) {
+                annotation.accept(this)
+            }
             val abbreviated = type.abbreviatedTypeOrSelf
+            if (abbreviated !== type) {
+                for (annotation in abbreviated.customAnnotations) {
+                    annotation.accept(this)
+                }
+            }
             abbreviated.classId?.let { classId ->
                 val _ = usedFqNames.add(classId.asSingleFqName())
+                recordOuterClassFqNames(classId)
             }
             type.classId?.let { classId ->
                 val _ = usedFqNames.add(classId.asSingleFqName())
+                recordOuterClassFqNames(classId)
             }
             for (projection in type.typeArguments) {
                 projection.type?.let(::registerConeType)
+            }
+        }
+
+        private fun recordOuterClassFqNames(classId: ClassId) {
+            var outer = classId.outerClassId
+            while (outer != null) {
+                val _ = nestedOuterFqNames.add(outer.asSingleFqName())
+                outer = outer.outerClassId
             }
         }
 

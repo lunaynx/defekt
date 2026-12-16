@@ -1062,4 +1062,96 @@ class UnusedImportSpec {
             .singleElement()
             .hasMessage("The import 'java.util.GregorianCalendar.YEAR' is unused.")
     }
+
+    @Test
+    fun `does not report imports used inside type-argument annotations`() {
+        val serializerDep = """
+            package sample.ser
+
+            import kotlin.reflect.KClass
+
+            @Target(AnnotationTarget.TYPE)
+            annotation class CustomSerializable(val with: KClass<*>)
+
+            object PathSerializer
+            object AnySerializer
+        """.trimIndent()
+        val mainFile = """
+            import sample.ser.AnySerializer
+            import sample.ser.CustomSerializable
+            import sample.ser.PathSerializer
+
+            data class Holder(
+                val list: List<@CustomSerializable(with = PathSerializer::class) Any>,
+                val map: Map<String, @CustomSerializable(with = AnySerializer::class) Any?>,
+            )
+        """.trimIndent()
+
+        assertThat(subject.lint(mainFile, serializerDep)).isEmpty()
+    }
+
+    @Test
+    fun `does not report outer class import used to qualify nested class in type argument`() {
+        val loaderDep = """
+            package sample.loader
+
+            class DataLoaderFactory {
+                class Builder<K, V>
+            }
+        """.trimIndent()
+        val mainFile = """
+            import sample.loader.DataLoaderFactory
+            import java.util.function.Consumer
+
+            fun configure(consumer: Consumer<DataLoaderFactory.Builder<String, Int>>) {
+                println(consumer)
+            }
+        """.trimIndent()
+
+        assertThat(subject.lint(mainFile, loaderDep)).isEmpty()
+    }
+
+    @Test
+    fun `reports outer class import when nested class is imported directly and outer is unreferenced`() {
+        val loaderDep = """
+            package sample.loader
+
+            class DataLoaderFactory {
+                class Builder<K, V>
+            }
+        """.trimIndent()
+        val mainFile = """
+            import sample.loader.DataLoaderFactory
+            import sample.loader.DataLoaderFactory.Builder
+            import java.util.function.Consumer
+
+            fun configure(consumer: Consumer<Builder<String, Int>>) {
+                println(consumer)
+            }
+        """.trimIndent()
+
+        assertThat(subject.lint(mainFile, loaderDep))
+            .singleElement()
+            .hasMessage("The import 'sample.loader.DataLoaderFactory' is unused.")
+    }
+
+    @Test
+    fun `does not report generic Java static method import called unqualified`() {
+        val javaHelper = """
+            package sample.util;
+
+            public class TreeHelper {
+                public static <T> T changeNode(T value) {
+                    return value;
+                }
+            }
+        """.trimIndent()
+        val mainFile = """
+            import sample.util.TreeHelper.changeNode
+
+            fun transform(x: String): String = changeNode(x)
+        """.trimIndent()
+
+        assertThat(subject.lint(mainFile, javaSources = mapOf("sample/util/TreeHelper.java" to javaHelper))).isEmpty()
+    }
 }

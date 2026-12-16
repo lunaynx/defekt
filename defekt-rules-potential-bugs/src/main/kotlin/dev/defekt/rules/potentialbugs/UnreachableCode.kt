@@ -105,11 +105,29 @@ class UnreachableCode(config: Config) :
     private fun collectDeadNodes(graph: ControlFlowGraph) {
         if (!visitedGraphs.add(graph)) return
 
+        val liveElements = Collections.newSetFromMap(IdentityHashMap<FirElement, Boolean>())
+        val liveSpans = mutableListOf<Pair<Int, Int>>()
         for (node in graph.nodes) {
-            if (node.isDead && node.isReportableDeadNode()) {
+            if (!node.isDead) {
+                val _ = liveElements.add(node.fir)
                 val source = node.fir.source
                 if (source != null && source.kind == KtRealSourceElementKind) {
-                    val _ = deadSources.add(source)
+                    val _ = liveSpans.add(source.startOffset to source.endOffset)
+                }
+            }
+        }
+
+        for (node in graph.nodes) {
+            if (node.isDead && node.isReportableDeadNode() && node.fir !in liveElements) {
+                val source = node.fir.source
+                if (source != null && source.kind == KtRealSourceElementKind) {
+                    // skip nodes whose span covers a live node in the same CFG (e.g. inline calls whose lambda always returns)
+                    val coversLiveNode = liveSpans.any { (liveStart, liveEnd) ->
+                        liveStart >= source.startOffset && liveEnd <= source.endOffset
+                    }
+                    if (!coversLiveNode) {
+                        val _ = deadSources.add(source)
+                    }
                 }
             }
         }

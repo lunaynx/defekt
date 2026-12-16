@@ -114,4 +114,16 @@ class SpreadOperatorSpec {
         """.trimIndent()
         assertThat(subject.lint(code)).hasSize(1)
     }
+
+    @Test
+    fun `does not report annotation array literal arguments`() {
+        val code = """
+            @Target(allowedTargets = [AnnotationTarget.CLASS, AnnotationTarget.FUNCTION])
+            annotation class Generated(val value: Array<String> = [])
+
+            @Generated(value = ["a", "b"])
+            class Sample
+        """.trimIndent()
+        assertThat(subject.lint(code)).isEmpty()
+    }
 }

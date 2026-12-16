@@ -7,6 +7,11 @@ import dev.defekt.api.Finding
 import dev.defekt.api.Rule
 import dev.defekt.fir.utils.calleeSymbol
 import dev.defekt.fir.utils.resolvedCallableSymbol
+import org.jetbrains.kotlin.KtRealSourceElementKind
+import org.jetbrains.kotlin.fir.declarations.FirFile
+import org.jetbrains.kotlin.fir.expressions.FirAnnotation
+import org.jetbrains.kotlin.fir.expressions.FirAnnotationCall
+import org.jetbrains.kotlin.fir.expressions.FirCollectionLiteral
 import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.expressions.FirPropertyAccessExpression
@@ -55,9 +60,31 @@ class SpreadOperator(config: Config) :
             "method. This may result in a performance penalty.",
     ) {
 
+    private var annotationDepth: Int = 0
+
+    override fun preVisit(root: FirFile) {
+        annotationDepth = 0
+    }
+
+    override fun visitAnnotation(annotation: FirAnnotation) {
+        annotationDepth++
+        super.visitAnnotation(annotation)
+        annotationDepth--
+    }
+
+    override fun visitAnnotationCall(annotationCall: FirAnnotationCall) {
+        annotationDepth++
+        super.visitAnnotationCall(annotationCall)
+        annotationDepth--
+    }
+
     override fun visitSpreadArgumentExpression(spreadArgumentExpression: FirSpreadArgumentExpression) {
         super.visitSpreadArgumentExpression(spreadArgumentExpression)
-        if (spreadArgumentExpression.expression.canSkipArrayCopyForSpreadArgument()) {
+        if (annotationDepth > 0 ||
+            spreadArgumentExpression.source?.kind != KtRealSourceElementKind ||
+            spreadArgumentExpression.expression is FirCollectionLiteral ||
+            spreadArgumentExpression.expression.canSkipArrayCopyForSpreadArgument()
+        ) {
             return
         }
         report(
