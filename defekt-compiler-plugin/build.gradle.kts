@@ -8,6 +8,8 @@ dependencies {
     implementation(projects.defektCore)
     implementation(projects.defektSuppressors)
     implementation(projects.defektUtils)
+    runtimeOnly(projects.defektMetrics)
+    runtimeOnly(projects.defektRules)
 
     testImplementation(libs.kotlin.compilerEmbeddable)
     testImplementation(projects.defektTest)

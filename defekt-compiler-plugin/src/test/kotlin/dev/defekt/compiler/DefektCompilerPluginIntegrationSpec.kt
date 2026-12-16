@@ -91,6 +91,7 @@ class DefektCompilerPluginIntegrationSpec {
                 """.trimIndent(),
             ),
             pluginOptions = listOf(
+                "plugin:dev.defekt:buildUponDefaultConfig=false",
                 "plugin:dev.defekt:config=$configPath",
                 "plugin:dev.defekt:basePath=${tempDir.toAbsolutePath()}",
             ),
@@ -127,7 +128,10 @@ class DefektCompilerPluginIntegrationSpec {
                     }
                 """.trimIndent(),
             ),
-            pluginOptions = listOf("plugin:dev.defekt:config=$configPath"),
+            pluginOptions = listOf(
+                "plugin:dev.defekt:buildUponDefaultConfig=false",
+                "plugin:dev.defekt:config=$configPath",
+            ),
         )
 
         assertThat(result.exitCode).isEqualTo(ExitCode.COMPILATION_ERROR)
@@ -159,6 +163,7 @@ class DefektCompilerPluginIntegrationSpec {
                 """.trimIndent(),
             ),
             pluginOptions = listOf(
+                "plugin:dev.defekt:buildUponDefaultConfig=false",
                 "plugin:dev.defekt:config=$configPath",
                 "plugin:dev.defekt:error=ForbiddenCall",
             ),
@@ -190,7 +195,10 @@ class DefektCompilerPluginIntegrationSpec {
                     }
                 """.trimIndent(),
             ),
-            pluginOptions = listOf("plugin:dev.defekt:config=$configPath"),
+            pluginOptions = listOf(
+                "plugin:dev.defekt:buildUponDefaultConfig=false",
+                "plugin:dev.defekt:config=$configPath",
+            ),
             extraArgs = listOf("-Xwarning-level=FORBIDDENCALL:error"),
         )
 
@@ -253,6 +261,7 @@ class DefektCompilerPluginIntegrationSpec {
                 """.trimIndent(),
             ),
             pluginOptions = listOf(
+                "plugin:dev.defekt:buildUponDefaultConfig=false",
                 "plugin:dev.defekt:config=$configPath",
                 "plugin:dev.defekt:findingsDir=${tempDir.resolve("findings").toAbsolutePath()}",
                 "plugin:dev.defekt:basePath=${tempDir.toAbsolutePath()}",
@@ -302,6 +311,7 @@ class DefektCompilerPluginIntegrationSpec {
             workDir = tempDir.resolve("run1"),
             sources = sourceWithViolations,
             pluginOptions = listOf(
+                "plugin:dev.defekt:buildUponDefaultConfig=false",
                 "plugin:dev.defekt:config=$configPath",
                 "plugin:dev.defekt:findingsDir=${findingsDir.toAbsolutePath()}",
                 "plugin:dev.defekt:basePath=${tempDir.resolve("run1").toAbsolutePath()}",
@@ -331,6 +341,7 @@ class DefektCompilerPluginIntegrationSpec {
             workDir = tempDir.resolve("run1"),
             sources = sourceWithViolations,
             pluginOptions = listOf(
+                "plugin:dev.defekt:buildUponDefaultConfig=false",
                 "plugin:dev.defekt:config=$configPath",
                 "plugin:dev.defekt:baseline=${baselineFile.toAbsolutePath()}",
                 "plugin:dev.defekt:findingsDir=${findingsDir.toAbsolutePath()}",
@@ -355,6 +366,7 @@ class DefektCompilerPluginIntegrationSpec {
                 """.trimIndent(),
             ),
             pluginOptions = listOf(
+                "plugin:dev.defekt:buildUponDefaultConfig=false",
                 "plugin:dev.defekt:config=$configPath",
                 "plugin:dev.defekt:findingsDir=${findingsDir.toAbsolutePath()}",
                 "plugin:dev.defekt:basePath=${tempDir.resolve("run1").toAbsolutePath()}",
@@ -391,6 +403,7 @@ class DefektCompilerPluginIntegrationSpec {
                 """.trimIndent(),
             ),
             pluginOptions = listOf(
+                "plugin:dev.defekt:buildUponDefaultConfig=false",
                 "plugin:dev.defekt:config=$configPath",
                 "plugin:dev.defekt:ignoreFailures=true",
                 "plugin:dev.defekt:findingsDir=${findingsDir.toAbsolutePath()}",
@@ -440,6 +453,7 @@ class DefektCompilerPluginIntegrationSpec {
                 """.trimIndent(),
             ),
             pluginOptions = listOf(
+                "plugin:dev.defekt:buildUponDefaultConfig=false",
                 "plugin:dev.defekt:config=$configPath",
                 "plugin:dev.defekt:basePath=${tempDir.toAbsolutePath()}",
             ),
@@ -453,6 +467,80 @@ class DefektCompilerPluginIntegrationSpec {
                 assertThat(warning.message).contains("[ForbiddenCall]")
                 assertThat(warning.location?.line).isEqualTo(13)
             }
+    }
+
+    @Test
+    fun `runs built-in rules via ServiceLoader with default config, error promotion, @Suppress, and baseline`(
+        @TempDir tempDir: Path,
+    ) {
+        val sampleSource = mapOf(
+            "BuiltinSample.kt" to """
+                fun compute(input: String?): Int {
+                    val len = input!!.length
+                    return len + 42
+                }
+
+                fun emptyFn() {}
+
+                @Suppress("UnsafeCallOnNullableType", "MagicNumber")
+                fun suppressed(input: String?): Int = input!!.length + 99
+            """.trimIndent() + "\n",
+        )
+        val findingsDir = tempDir.resolve("findings")
+
+        // default compilation with bundled default-defekt-config.yml emits warnings for built-in rules
+        val defaultRun = compile(
+            workDir = tempDir.resolve("run-default"),
+            sources = sampleSource,
+            pluginOptions = listOf(
+                "plugin:dev.defekt:findingsDir=${findingsDir.toAbsolutePath()}",
+                "plugin:dev.defekt:basePath=${tempDir.resolve("run-default").toAbsolutePath()}",
+            ),
+        )
+        assertThat(defaultRun.exitCode).isEqualTo(ExitCode.OK)
+        assertThat(defaultRun.errors).isEmpty()
+        assertThat(defaultRun.warnings).anyMatch { it.message.contains("[UnsafeCallOnNullableType]") }
+        assertThat(defaultRun.warnings).anyMatch { it.message.contains("[MagicNumber]") }
+        assertThat(defaultRun.warnings).anyMatch { it.message.contains("[EmptyFunctionBlock]") }
+        // suppressed() should not produce warnings
+        assertThat(defaultRun.warnings).noneMatch { it.location?.line == 9 }
+
+        // promoting UnsafeCallOnNullableType via CLI fails compilation with an error
+        val errorRun = compile(
+            workDir = tempDir.resolve("run-error"),
+            sources = sampleSource,
+            pluginOptions = listOf(
+                "plugin:dev.defekt:error=UnsafeCallOnNullableType",
+                "plugin:dev.defekt:basePath=${tempDir.resolve("run-error").toAbsolutePath()}",
+            ),
+        )
+        assertThat(errorRun.exitCode).isEqualTo(ExitCode.COMPILATION_ERROR)
+        assertThat(errorRun.errors).anyMatch { it.message.contains("[UnsafeCallOnNullableType]") }
+
+        // baselining UnsafeCallOnNullableType suppresses the promoted error so compilation succeeds
+        val recorded = FindingsStorage.readAll(findingsDir)
+        val unsafeFinding = recorded.first { it.ruleId == "UnsafeCallOnNullableType" }
+        val baselineFile = tempDir.resolve("baseline.xml")
+        BaselineFormat().write(
+            baselineFile,
+            DefaultBaseline(
+                manuallySuppressedIssues = emptySet(),
+                currentIssues = setOf(unsafeFinding.baselineId),
+            ),
+        )
+        val baselinedRun = compile(
+            workDir = tempDir.resolve("run-baselined"),
+            sources = sampleSource,
+            pluginOptions = listOf(
+                "plugin:dev.defekt:error=UnsafeCallOnNullableType",
+                "plugin:dev.defekt:baseline=${baselineFile.toAbsolutePath()}",
+                "plugin:dev.defekt:basePath=${tempDir.resolve("run-baselined").toAbsolutePath()}",
+            ),
+        )
+        assertThat(baselinedRun.exitCode).isEqualTo(ExitCode.OK)
+        assertThat(baselinedRun.errors).isEmpty()
+        assertThat(baselinedRun.warnings).noneMatch { it.message.contains("[UnsafeCallOnNullableType]") }
+        assertThat(baselinedRun.warnings).anyMatch { it.message.contains("[EmptyFunctionBlock]") }
     }
 
     @Test

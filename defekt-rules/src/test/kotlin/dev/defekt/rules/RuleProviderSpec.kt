@@ -1,19 +1,19 @@
-package dev.detekt.rules
+package dev.defekt.rules
 
-import dev.detekt.api.Config
-import dev.detekt.api.Rule
-import dev.detekt.api.RuleSetProvider
-import dev.detekt.api.internal.DefaultRuleSetProvider
-import dev.detekt.rules.comments.CommentSmellProvider
-import dev.detekt.rules.complexity.ComplexityProvider
-import dev.detekt.rules.coroutines.CoroutinesProvider
-import dev.detekt.rules.emptyblocks.EmptyCodeProvider
-import dev.detekt.rules.exceptions.ExceptionsProvider
-import dev.detekt.rules.naming.NamingProvider
-import dev.detekt.rules.performance.PerformanceProvider
-import dev.detekt.rules.potentialbugs.PotentialBugProvider
-import dev.detekt.rules.standardlibrary.StandardLibraryProvider
-import dev.detekt.rules.style.StyleGuideProvider
+import dev.defekt.api.Config
+import dev.defekt.api.Rule
+import dev.defekt.api.RuleSetProvider
+import dev.defekt.api.internal.DefaultRuleSetProvider
+import dev.defekt.rules.comments.CommentSmellProvider
+import dev.defekt.rules.complexity.ComplexityProvider
+import dev.defekt.rules.coroutines.CoroutinesProvider
+import dev.defekt.rules.emptyblocks.EmptyCodeProvider
+import dev.defekt.rules.exceptions.ExceptionsProvider
+import dev.defekt.rules.naming.NamingProvider
+import dev.defekt.rules.performance.PerformanceProvider
+import dev.defekt.rules.potentialbugs.PotentialBugProvider
+import dev.defekt.rules.standardlibrary.StandardLibraryProvider
+import dev.defekt.rules.style.StyleGuideProvider
 import io.github.classgraph.ClassGraph
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -26,7 +26,7 @@ class RuleProviderSpec {
         val providers = ClassGraph()
             .enableClasspath()
             .enableClassInfo()
-            .acceptPackages("dev.detekt.rules")
+            .acceptPackages("dev.defekt.rules")
             .scan()
             .use { scanResult -> scanResult.getAllClassesImplementing(DefaultRuleSetProvider::class.java) }
             .map { classInfo ->
@@ -55,16 +55,16 @@ class RuleProviderSpec {
 }
 
 private val ruleMap: Map<Class<out DefaultRuleSetProvider>, String> = mapOf(
-    CommentSmellProvider::class.java to "dev.detekt.rules.comments",
-    ComplexityProvider::class.java to "dev.detekt.rules.complexity",
-    EmptyCodeProvider::class.java to "dev.detekt.rules.emptyblocks",
-    ExceptionsProvider::class.java to "dev.detekt.rules.exceptions",
-    NamingProvider::class.java to "dev.detekt.rules.naming",
-    PerformanceProvider::class.java to "dev.detekt.rules.performance",
-    PotentialBugProvider::class.java to "dev.detekt.rules.potentialbugs",
-    StandardLibraryProvider::class.java to "dev.detekt.rules.standardlibrary",
-    StyleGuideProvider::class.java to "dev.detekt.rules.style",
-    CoroutinesProvider::class.java to "dev.detekt.rules.coroutines",
+    CommentSmellProvider::class.java to "dev.defekt.rules.comments",
+    ComplexityProvider::class.java to "dev.defekt.rules.complexity",
+    EmptyCodeProvider::class.java to "dev.defekt.rules.emptyblocks",
+    ExceptionsProvider::class.java to "dev.defekt.rules.exceptions",
+    NamingProvider::class.java to "dev.defekt.rules.naming",
+    PerformanceProvider::class.java to "dev.defekt.rules.performance",
+    PotentialBugProvider::class.java to "dev.defekt.rules.potentialbugs",
+    StandardLibraryProvider::class.java to "dev.defekt.rules.standardlibrary",
+    StyleGuideProvider::class.java to "dev.defekt.rules.style",
+    CoroutinesProvider::class.java to "dev.defekt.rules.coroutines",
 )
 
 private fun getRulesPackageNameForProvider(providerType: Class<out RuleSetProvider>): String {
@@ -72,7 +72,7 @@ private fun getRulesPackageNameForProvider(providerType: Class<out RuleSetProvid
     assertThat(packageName)
         .withFailMessage("No rules package for provider of type $providerType was defined in the ruleMap")
         .isNotNull()
-    return packageName!!
+    return checkNotNull(packageName)
 }
 
 private fun getRules(ruleSetProvider: RuleSetProvider): List<Rule> {
