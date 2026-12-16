@@ -3,10 +3,11 @@ plugins {
 }
 
 dependencies {
-    api(projects.detektApi)
-    testImplementation(projects.detektTestUtils)
+    api(projects.defektApi)
+    implementation(projects.defektFirUtils)
+    compileOnlyApi(libs.kotlin.compilerEmbeddable)
+
+    testImplementation(libs.kotlin.compilerEmbeddable)
+    testImplementation(testFixtures(projects.defektFirUtils))
     testImplementation(libs.assertj.core)
-    api(libs.kotlin.analysisApiSurface)
-    implementation(libs.kotlin.analysisApiImplementation)
-    api(libs.kotlin.analysisApiIntellijApiSurfaceComponents)
 }

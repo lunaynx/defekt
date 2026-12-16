@@ -1,20 +1,26 @@
 plugins {
     id("module")
     id("public-api")
+    id("java-test-fixtures")
 }
 
 dependencies {
-    implementation(libs.kotlin.analysisApiFirDiagnostics)
-    implementation(libs.kotlin.analysisApiImplementation)
-    api(libs.kotlin.analysisApiIntellijApiSurfaceComponents)
-    api(libs.kotlin.analysisApiSurface)
+    api(projects.defektApi)
+    compileOnlyApi(libs.kotlin.compilerEmbeddable)
 
+    testFixturesApi(projects.defektApi)
+    testFixturesApi(libs.kotlin.compilerEmbeddable)
+
+    testImplementation(libs.kotlin.compilerEmbeddable)
     testImplementation(libs.assertj.core)
-    testImplementation(projects.detektTestJunit)
-    testImplementation(projects.detektTestUtils)
-    testCompileOnly(libs.jetbrains.annotations)
+    testImplementation(testFixtures(projects.defektApi))
 }
 
-detekt {
-    config.from("config/detekt.yml")
+val javaComponent = components["java"] as AdhocComponentWithVariants
+listOf(configurations.testFixturesApiElements, configurations.testFixturesRuntimeElements).forEach { config ->
+    config.configure {
+        javaComponent.withVariantsFromConfiguration(this) {
+            skip()
+        }
+    }
 }
