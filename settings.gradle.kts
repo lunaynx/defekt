@@ -1,46 +1,38 @@
-rootProject.name = "detekt"
+rootProject.name = "defekt"
 
 pluginManagement {
     includeBuild("build-logic")
-    includeBuild("detekt-gradle-plugin")
+    // re-enable in phase 2 once defekt-gradle-plugin is ported to KotlinCompilerPluginSupportPlugin
+    // includeBuild("defekt-gradle-plugin")
 }
 
-include("code-coverage-report")
-include("detekt-api")
-include("detekt-cli")
-include("detekt-core")
-include("detekt-generator")
-includeBuild("detekt-gradle-plugin")
-include("detekt-metrics")
-include("detekt-parser")
-include("detekt-psi-utils")
-include("detekt-report-complexity")
-include("detekt-report-statistics")
-include("detekt-report-html")
-include("detekt-report-markdown")
-include("detekt-report-sarif")
-include("detekt-report-checkstyle")
-include("detekt-rules")
-include("detekt-rules-complexity")
-include("detekt-rules-coroutines")
-include("detekt-rules-comments")
-include("detekt-rules-empty-blocks")
-include("detekt-rules-potential-bugs")
-include("detekt-rules-exceptions")
-include("detekt-rules-ktlint-wrapper")
-include("detekt-rules-libraries")
-include("detekt-rules-naming")
-include("detekt-rules-performance")
-include("detekt-rules-ruleauthors")
-include("detekt-rules-standard-library")
-include("detekt-rules-style")
-include("detekt-suppressors")
-include("detekt-test")
-include("detekt-test-assertj")
-include("detekt-test-junit")
-include("detekt-test-utils")
-include("detekt-tooling")
-include("detekt-utils")
+// modules are re-enabled incrementally across phases 2-3 as each is ported to FIR
+include("defekt-utils")
+// include("defekt-api")
+// include("defekt-fir-utils")
+// include("defekt-metrics")
+// include("defekt-suppressors")
+// include("defekt-core")
+// include("defekt-compiler-plugin")
+// include("defekt-report-sarif")
+// include("defekt-generator")
+// includeBuild("defekt-gradle-plugin")
+// include("defekt-rules")
+// include("defekt-rules-comments")
+// include("defekt-rules-complexity")
+// include("defekt-rules-coroutines")
+// include("defekt-rules-empty-blocks")
+// include("defekt-rules-exceptions")
+// include("defekt-rules-libraries")
+// include("defekt-rules-naming")
+// include("defekt-rules-performance")
+// include("defekt-rules-potential-bugs")
+// include("defekt-rules-ruleauthors")
+// include("defekt-rules-standard-library")
+// include("defekt-rules-style")
+// include("defekt-test")
+// include("defekt-test-assertj")
+// include("defekt-test-utils")
 
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 enableFeaturePreview("STABLE_CONFIGURATION_CACHE")
@@ -50,7 +42,7 @@ plugins {
     id("com.gradle.common-custom-user-data-gradle-plugin") version "2.8.0"
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
     id("com.autonomousapps.build-health") version "3.21.0"
-    // Kotlin plugin must be added to classpath to support build-health analysis
+    // kotlin plugin must be on the classpath to support build-health analysis
     id("org.jetbrains.kotlin.jvm") version "2.5.0" apply false
 }
 
@@ -58,10 +50,9 @@ val isCiBuild = providers.environmentVariable("CI").isPresent
 
 develocity {
     buildScan {
-        // Publish to scans.gradle.com when `--scan` is used explicitly
         if (!gradle.startParameter.isBuildScan) {
             server = "https://community.develocity.cloud"
-            projectId = "detekt"
+            projectId = "defekt"
             publishing.onlyIf { it.isAuthenticated }
         }
 
@@ -69,7 +60,7 @@ develocity {
     }
 }
 
-// Ensure buildCache config is kept in sync with all builds (root, build-logic & detekt-gradle-plugin)
+// keep buildCache config in sync across root, build-logic, and defekt-gradle-plugin
 buildCache {
     local {
         isEnabled = !isCiBuild

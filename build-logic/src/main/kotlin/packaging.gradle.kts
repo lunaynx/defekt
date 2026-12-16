@@ -16,9 +16,9 @@ mavenPublishing {
         signAllPublications()
     }
     pom {
-        description = "Static code analysis for Kotlin"
-        name = "detekt"
-        url = "https://detekt.dev"
+        description = "Kotlin compiler plugin for static code analysis"
+        name = "defekt"
+        url = "https://github.com/lunaynx/defekt"
         licenses {
             license {
                 name = "The Apache Software License, Version 2.0"
@@ -28,13 +28,13 @@ mavenPublishing {
         }
         developers {
             developer {
-                id = "detekt Developers"
-                name = "detekt Developers"
-                email = "info@detekt.dev"
+                id = "lunaynx"
+                name = "defekt contributors"
+                url = "https://github.com/lunaynx/defekt"
             }
         }
         scm {
-            url = "https://github.com/detekt/detekt"
+            url = "https://github.com/lunaynx/defekt"
         }
     }
 }

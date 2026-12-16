@@ -20,7 +20,7 @@ dependencyResolutionManagement {
 
 val isCiBuild = providers.environmentVariable("CI").isPresent
 
-// Ensure buildCache config is kept in sync with all builds (root, build-logic & detekt-gradle-plugin)
+// keep buildCache config in sync across root, build-logic, and defekt-gradle-plugin
 buildCache {
     local {
         isEnabled = !isCiBuild

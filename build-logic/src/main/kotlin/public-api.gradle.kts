@@ -1,3 +1,5 @@
+import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
+
 plugins {
     id("org.jetbrains.dokka")
     kotlin("jvm")
@@ -10,6 +12,7 @@ dokka {
 }
 
 kotlin {
-    @OptIn(org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation::class)
+    // kotlin binary compatibility validation is experimental in kotlin 2.5
+    @OptIn(ExperimentalAbiValidation::class)
     abiValidation()
 }
