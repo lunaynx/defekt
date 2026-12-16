@@ -1,5 +1,4 @@
-import dev.detekt.gradle.Detekt
-import dev.detekt.gradle.DetektCreateBaselineTask
+import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
 
 plugins {
     id("module")
@@ -10,33 +9,19 @@ plugins {
 }
 
 dependencies {
-    compileOnlyApi(libs.kotlin.analysisApiSurface)
-    compileOnlyApi(libs.kotlin.analysisApiIntellijApiSurfaceComponents)
+    api(projects.defektUtils)
+    compileOnlyApi(libs.kotlin.compilerEmbeddable)
 
-    testImplementation(projects.detektTest)
-    testImplementation(projects.detektTestUtils)
+    testImplementation(libs.kotlin.compilerEmbeddable)
     testImplementation(libs.assertj.core)
 
-    testFixturesApi(libs.kotlin.analysisApiSurface)
-    testFixturesImplementation(projects.detektTestUtils)
-}
-
-detekt {
-    config.from("config/detekt.yml")
+    testFixturesApi(libs.kotlin.compilerEmbeddable)
 }
 
 buildConfig {
-    buildConfigField("DETEKT_VERSION", Versions.DETEKT)
-    buildConfigField("KOTLIN_IMPLEMENTATION_VERSION", libs.versions.kotlin.analysisApi.get())
-}
-
-tasks {
-    withType<Detekt>().configureEach {
-        exclude("dev/detekt/detekt_api/BuildConfig.kt")
-    }
-    withType<DetektCreateBaselineTask>().configureEach {
-        exclude("dev/detekt/detekt_api/BuildConfig.kt")
-    }
+    packageName("dev.defekt.api.internal")
+    buildConfigField("DEFEKT_VERSION", Versions.DEFEKT)
+    buildConfigField("KOTLIN_IMPLEMENTATION_VERSION", libs.versions.kotlin.get())
 }
 
 val javaComponent = components["java"] as AdhocComponentWithVariants
@@ -49,11 +34,12 @@ listOf(configurations.testFixturesApiElements, configurations.testFixturesRuntim
 }
 
 kotlin {
-    @OptIn(org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation::class)
+    // kotlin binary compatibility validation is experimental in kotlin 2.5
+    @OptIn(ExperimentalAbiValidation::class)
     abiValidation {
         filters {
             exclude {
-                byNames.add("dev.detekt.api.internal.**")
+                byNames.add("dev.defekt.api.internal.**")
             }
         }
     }

@@ -1,0 +1,333 @@
+public abstract interface annotation class dev/defekt/api/ActiveByDefault : java/lang/annotation/Annotation {
+	public abstract fun since ()Ljava/lang/String;
+}
+
+public abstract interface annotation class dev/defekt/api/Alias : java/lang/annotation/Annotation {
+	public abstract fun values ()[Ljava/lang/String;
+}
+
+public abstract interface class dev/defekt/api/Baseline {
+	public abstract fun contains (Ljava/lang/String;)Z
+	public abstract fun getCurrentIssues ()Ljava/util/Set;
+	public abstract fun getManuallySuppressedIssues ()Ljava/util/Set;
+}
+
+public abstract interface class dev/defekt/api/Config {
+	public static final field ACTIVE_KEY Ljava/lang/String;
+	public static final field ALIASES_KEY Ljava/lang/String;
+	public static final field Companion Ldev/defekt/api/Config$Companion;
+	public static final field EXCLUDES_KEY Ljava/lang/String;
+	public static final field IGNORE_ANNOTATED_KEY Ljava/lang/String;
+	public static final field IGNORE_FUNCTION_KEY Ljava/lang/String;
+	public static final field INCLUDES_KEY Ljava/lang/String;
+	public static final field SEVERITY_KEY Ljava/lang/String;
+	public abstract fun getParent ()Ldev/defekt/api/Config;
+	public abstract fun subConfig (Ljava/lang/String;)Ldev/defekt/api/Config;
+	public abstract fun subConfigKeys ()Ljava/util/Set;
+	public abstract fun valueOrNull (Ljava/lang/String;Lkotlin/reflect/KClass;)Ljava/lang/Object;
+}
+
+public final class dev/defekt/api/Config$Companion {
+	public static final field ACTIVE_KEY Ljava/lang/String;
+	public static final field ALIASES_KEY Ljava/lang/String;
+	public static final field EXCLUDES_KEY Ljava/lang/String;
+	public static final field IGNORE_ANNOTATED_KEY Ljava/lang/String;
+	public static final field IGNORE_FUNCTION_KEY Ljava/lang/String;
+	public static final field INCLUDES_KEY Ljava/lang/String;
+	public static final field SEVERITY_KEY Ljava/lang/String;
+	public final fun getEmpty ()Ldev/defekt/api/Config;
+}
+
+public final class dev/defekt/api/ConfigPropertyKt {
+	public static final fun config (Ljava/lang/Object;)Lkotlin/properties/ReadOnlyProperty;
+	public static final fun config (Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)Lkotlin/properties/ReadOnlyProperty;
+	public static final fun configWithFallback (Lkotlin/reflect/KProperty0;Ljava/lang/Object;)Lkotlin/properties/ReadOnlyProperty;
+	public static final fun configWithFallback (Lkotlin/reflect/KProperty0;Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)Lkotlin/properties/ReadOnlyProperty;
+}
+
+public abstract interface class dev/defekt/api/ConfigValidator {
+	public abstract fun getId ()Ljava/lang/String;
+	public abstract fun validate (Ldev/defekt/api/Config;)Ljava/util/Collection;
+}
+
+public abstract interface annotation class dev/defekt/api/Configuration : java/lang/annotation/Annotation {
+	public abstract fun description ()Ljava/lang/String;
+}
+
+public final class dev/defekt/api/DefektFileContext {
+	public fun <init> (Lorg/jetbrains/kotlin/fir/declarations/FirFile;Lorg/jetbrains/kotlin/fir/FirSession;Lorg/jetbrains/kotlin/fir/analysis/checkers/context/CheckerContext;Lorg/jetbrains/kotlin/config/LanguageVersionSettings;Lorg/jetbrains/kotlin/KtSourceFile;Lorg/jetbrains/kotlin/KtSourceFileLinesMapping;Ljava/nio/file/Path;Ljava/lang/CharSequence;Ldev/defekt/api/LightTreeContext;)V
+	public final fun enclosingDeclarations ()Ljava/util/List;
+	public final fun getCheckerContext ()Lorg/jetbrains/kotlin/fir/analysis/checkers/context/CheckerContext;
+	public final fun getFile ()Lorg/jetbrains/kotlin/fir/declarations/FirFile;
+	public final fun getLanguageVersionSettings ()Lorg/jetbrains/kotlin/config/LanguageVersionSettings;
+	public final fun getLightTree ()Ldev/defekt/api/LightTreeContext;
+	public final fun getLinesMapping ()Lorg/jetbrains/kotlin/KtSourceFileLinesMapping;
+	public final fun getPath ()Ljava/nio/file/Path;
+	public final fun getSession ()Lorg/jetbrains/kotlin/fir/FirSession;
+	public final fun getSourceFile ()Lorg/jetbrains/kotlin/KtSourceFile;
+	public final fun getText ()Ljava/lang/CharSequence;
+	public final fun locationOf (II)Ldev/defekt/api/Location;
+	public final fun locationOf (Lorg/jetbrains/kotlin/KtSourceElement;)Ldev/defekt/api/Location;
+	public final fun locationOf (Lorg/jetbrains/kotlin/com/intellij/lang/LighterASTNode;)Ldev/defekt/api/Location;
+	public final fun nameSourceOf (Lorg/jetbrains/kotlin/fir/declarations/FirDeclaration;)Lorg/jetbrains/kotlin/KtSourceElement;
+	public final fun signatureOf (Lorg/jetbrains/kotlin/KtSourceElement;)Ljava/lang/String;
+	public final fun signatureOf (Lorg/jetbrains/kotlin/com/intellij/lang/LighterASTNode;)Ljava/lang/String;
+	public final fun signatureOf (Lorg/jetbrains/kotlin/fir/FirElement;)Ljava/lang/String;
+	public final fun sourceElementOf (Lorg/jetbrains/kotlin/com/intellij/lang/LighterASTNode;)Lorg/jetbrains/kotlin/KtSourceElement;
+}
+
+public final class dev/defekt/api/Entity {
+	public static final field Companion Ldev/defekt/api/Entity$Companion;
+	public fun <init> (Ljava/lang/String;Ldev/defekt/api/Location;Lorg/jetbrains/kotlin/KtSourceElement;Lorg/jetbrains/kotlin/fir/FirElement;)V
+	public synthetic fun <init> (Ljava/lang/String;Ldev/defekt/api/Location;Lorg/jetbrains/kotlin/KtSourceElement;Lorg/jetbrains/kotlin/fir/FirElement;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getElement ()Lorg/jetbrains/kotlin/fir/FirElement;
+	public final fun getLocation ()Ldev/defekt/api/Location;
+	public final fun getSignature ()Ljava/lang/String;
+	public final fun getSource ()Lorg/jetbrains/kotlin/KtSourceElement;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class dev/defekt/api/Entity$Companion {
+	public final fun atName (Lorg/jetbrains/kotlin/fir/declarations/FirDeclaration;Ldev/defekt/api/DefektFileContext;)Ldev/defekt/api/Entity;
+	public final fun from (Lorg/jetbrains/kotlin/KtSourceElement;Ldev/defekt/api/DefektFileContext;)Ldev/defekt/api/Entity;
+	public final fun from (Lorg/jetbrains/kotlin/com/intellij/lang/LighterASTNode;Ldev/defekt/api/DefektFileContext;)Ldev/defekt/api/Entity;
+	public final fun from (Lorg/jetbrains/kotlin/fir/FirElement;Ldev/defekt/api/DefektFileContext;)Ldev/defekt/api/Entity;
+}
+
+public final class dev/defekt/api/Finding {
+	public fun <init> (Ldev/defekt/api/Entity;Ljava/lang/String;Ljava/util/List;Ljava/util/List;)V
+	public synthetic fun <init> (Ldev/defekt/api/Entity;Ljava/lang/String;Ljava/util/List;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getEntity ()Ldev/defekt/api/Entity;
+	public final fun getMessage ()Ljava/lang/String;
+	public final fun getReferences ()Ljava/util/List;
+	public final fun getSuppressReasons ()Ljava/util/List;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class dev/defekt/api/Issue {
+	public fun <init> (Ldev/defekt/api/RuleInstance;Ldev/defekt/api/Issue$Entity;Ljava/util/List;Ljava/lang/String;Ldev/defekt/api/Severity;Ljava/util/List;)V
+	public synthetic fun <init> (Ldev/defekt/api/RuleInstance;Ldev/defekt/api/Issue$Entity;Ljava/util/List;Ljava/lang/String;Ldev/defekt/api/Severity;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEntity ()Ldev/defekt/api/Issue$Entity;
+	public final fun getLocation ()Ldev/defekt/api/Issue$Location;
+	public final fun getMessage ()Ljava/lang/String;
+	public final fun getReferences ()Ljava/util/List;
+	public final fun getRuleInstance ()Ldev/defekt/api/RuleInstance;
+	public final fun getSeverity ()Ldev/defekt/api/Severity;
+	public final fun getSuppressReasons ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class dev/defekt/api/Issue$Entity {
+	public fun <init> (Ljava/lang/String;Ldev/defekt/api/Issue$Location;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getLocation ()Ldev/defekt/api/Issue$Location;
+	public final fun getSignature ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class dev/defekt/api/Issue$Location : java/lang/Comparable {
+	public fun <init> (Ldev/defekt/api/SourceLocation;Ldev/defekt/api/SourceLocation;Ldev/defekt/api/TextLocation;Ljava/nio/file/Path;)V
+	public fun compareTo (Ldev/defekt/api/Issue$Location;)I
+	public synthetic fun compareTo (Ljava/lang/Object;)I
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEndSource ()Ldev/defekt/api/SourceLocation;
+	public final fun getPath ()Ljava/nio/file/Path;
+	public final fun getSource ()Ldev/defekt/api/SourceLocation;
+	public final fun getText ()Ldev/defekt/api/TextLocation;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class dev/defekt/api/IssueKt {
+	public static final fun getSuppressed (Ldev/defekt/api/Issue;)Z
+}
+
+public final class dev/defekt/api/LightTreeContext {
+	public fun <init> (Lorg/jetbrains/kotlin/com/intellij/util/diff/FlyweightCapableTreeStructure;Lorg/jetbrains/kotlin/com/intellij/lang/LighterASTNode;Ljava/lang/CharSequence;Lorg/jetbrains/kotlin/KtSourceFileLinesMapping;)V
+	public final fun children (Lorg/jetbrains/kotlin/com/intellij/lang/LighterASTNode;)Ljava/util/List;
+	public final fun childrenOfType (Lorg/jetbrains/kotlin/com/intellij/lang/LighterASTNode;Lorg/jetbrains/kotlin/com/intellij/psi/tree/IElementType;)Ljava/util/List;
+	public final fun childrenOfType (Lorg/jetbrains/kotlin/com/intellij/lang/LighterASTNode;Lorg/jetbrains/kotlin/com/intellij/psi/tree/TokenSet;)Ljava/util/List;
+	public final fun endOffset (Lorg/jetbrains/kotlin/com/intellij/lang/LighterASTNode;)I
+	public final fun firstChildOfType (Lorg/jetbrains/kotlin/com/intellij/lang/LighterASTNode;Lorg/jetbrains/kotlin/com/intellij/psi/tree/IElementType;)Lorg/jetbrains/kotlin/com/intellij/lang/LighterASTNode;
+	public final fun firstChildOfType (Lorg/jetbrains/kotlin/com/intellij/lang/LighterASTNode;Lorg/jetbrains/kotlin/com/intellij/psi/tree/TokenSet;)Lorg/jetbrains/kotlin/com/intellij/lang/LighterASTNode;
+	public final fun getLighterAst ()Lorg/jetbrains/kotlin/com/intellij/lang/LighterAST;
+	public final fun getLinesMapping ()Lorg/jetbrains/kotlin/KtSourceFileLinesMapping;
+	public final fun getRoot ()Lorg/jetbrains/kotlin/com/intellij/lang/LighterASTNode;
+	public final fun getSourceText ()Ljava/lang/CharSequence;
+	public final fun getTreeStructure ()Lorg/jetbrains/kotlin/com/intellij/util/diff/FlyweightCapableTreeStructure;
+	public final fun lineAndColumn (I)Ldev/defekt/api/SourceLocation;
+	public final fun nextSibling (Lorg/jetbrains/kotlin/com/intellij/lang/LighterASTNode;)Lorg/jetbrains/kotlin/com/intellij/lang/LighterASTNode;
+	public final fun parent (Lorg/jetbrains/kotlin/com/intellij/lang/LighterASTNode;)Lorg/jetbrains/kotlin/com/intellij/lang/LighterASTNode;
+	public final fun previousSibling (Lorg/jetbrains/kotlin/com/intellij/lang/LighterASTNode;)Lorg/jetbrains/kotlin/com/intellij/lang/LighterASTNode;
+	public final fun startOffset (Lorg/jetbrains/kotlin/com/intellij/lang/LighterASTNode;)I
+	public final fun textOf (Lorg/jetbrains/kotlin/com/intellij/lang/LighterASTNode;)Ljava/lang/String;
+	public final fun walk (Lorg/jetbrains/kotlin/com/intellij/lang/LighterASTNode;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun walk$default (Ldev/defekt/api/LightTreeContext;Lorg/jetbrains/kotlin/com/intellij/lang/LighterASTNode;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+}
+
+public final class dev/defekt/api/Location : java/lang/Comparable {
+	public fun <init> (Ldev/defekt/api/SourceLocation;Ldev/defekt/api/SourceLocation;Ldev/defekt/api/TextLocation;Ljava/nio/file/Path;)V
+	public fun compareTo (Ldev/defekt/api/Location;)I
+	public synthetic fun compareTo (Ljava/lang/Object;)I
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEndSource ()Ldev/defekt/api/SourceLocation;
+	public final fun getPath ()Ljava/nio/file/Path;
+	public final fun getSource ()Ldev/defekt/api/SourceLocation;
+	public final fun getText ()Ldev/defekt/api/TextLocation;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class dev/defekt/api/Notification {
+	public fun <init> (Ljava/lang/String;Ldev/defekt/api/Notification$Level;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getLevel ()Ldev/defekt/api/Notification$Level;
+	public final fun getMessage ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class dev/defekt/api/Notification$Level : java/lang/Enum {
+	public static final field Error Ldev/defekt/api/Notification$Level;
+	public static final field Info Ldev/defekt/api/Notification$Level;
+	public static final field Warning Ldev/defekt/api/Notification$Level;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Ldev/defekt/api/Notification$Level;
+	public static fun values ()[Ldev/defekt/api/Notification$Level;
+}
+
+public abstract class dev/defekt/api/OutputReport {
+	public fun <init> ()V
+	public abstract fun getId ()Ljava/lang/String;
+	public abstract fun render (Ljava/util/List;Ljava/util/List;)Ljava/lang/String;
+	public static synthetic fun render$default (Ldev/defekt/api/OutputReport;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)Ljava/lang/String;
+}
+
+public abstract class dev/defekt/api/Rule : org/jetbrains/kotlin/fir/visitors/FirVisitorVoid {
+	public fun <init> (Ldev/defekt/api/Config;Ljava/lang/String;Ljava/net/URI;)V
+	public synthetic fun <init> (Ldev/defekt/api/Config;Ljava/lang/String;Ljava/net/URI;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getConfig ()Ldev/defekt/api/Config;
+	protected final fun getCurrentFile ()Lorg/jetbrains/kotlin/fir/declarations/FirFile;
+	public final fun getDescription ()Ljava/lang/String;
+	protected final fun getFileContext ()Ldev/defekt/api/DefektFileContext;
+	protected final fun getLanguageVersionSettings ()Lorg/jetbrains/kotlin/config/LanguageVersionSettings;
+	protected final fun getLightTree ()Ldev/defekt/api/LightTreeContext;
+	public fun getMppCheckerKind ()Lorg/jetbrains/kotlin/fir/analysis/checkers/MppCheckerKind;
+	public fun getRuleName ()Ldev/defekt/api/RuleName;
+	protected final fun getSession ()Lorg/jetbrains/kotlin/fir/FirSession;
+	public final fun getUrl ()Ljava/net/URI;
+	protected fun postVisit (Lorg/jetbrains/kotlin/fir/declarations/FirFile;)V
+	protected fun preVisit (Lorg/jetbrains/kotlin/fir/declarations/FirFile;)V
+	protected final fun report (Ldev/defekt/api/Finding;)V
+	protected final fun report (Lorg/jetbrains/kotlin/KtSourceElement;Ljava/lang/String;)V
+	protected final fun report (Lorg/jetbrains/kotlin/com/intellij/lang/LighterASTNode;Ljava/lang/String;)V
+	protected final fun report (Lorg/jetbrains/kotlin/fir/FirElement;Ljava/lang/String;)V
+	public fun visit (Lorg/jetbrains/kotlin/fir/declarations/FirFile;)V
+	public fun visitElement (Lorg/jetbrains/kotlin/fir/FirElement;)V
+	public final fun visitFile (Ldev/defekt/api/DefektFileContext;)Ljava/util/List;
+}
+
+public final class dev/defekt/api/RuleInstance {
+	public fun <init> (Ljava/lang/String;Ldev/defekt/api/RuleSetId;Ljava/net/URI;Ljava/lang/String;Ldev/defekt/api/Severity;Z)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActive ()Z
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getRuleSetId ()Ldev/defekt/api/RuleSetId;
+	public final fun getSeverity ()Ldev/defekt/api/Severity;
+	public final fun getUrl ()Ljava/net/URI;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class dev/defekt/api/RuleName {
+	public fun <init> (Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDiagnosticName ()Ljava/lang/String;
+	public final fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class dev/defekt/api/RuleSet {
+	public static final field Companion Ldev/defekt/api/RuleSet$Companion;
+	public fun <init> (Ldev/defekt/api/RuleSetId;Ljava/util/Map;)V
+	public final fun getId ()Ldev/defekt/api/RuleSetId;
+	public final fun getRules ()Ljava/util/Map;
+}
+
+public final class dev/defekt/api/RuleSet$Companion {
+	public final fun invoke (Ldev/defekt/api/RuleSetId;Ljava/util/List;)Ldev/defekt/api/RuleSet;
+}
+
+public final class dev/defekt/api/RuleSetId {
+	public fun <init> (Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class dev/defekt/api/RuleSetProvider {
+	public abstract fun getRuleSetId ()Ldev/defekt/api/RuleSetId;
+	public abstract fun instance ()Ldev/defekt/api/RuleSet;
+}
+
+public final class dev/defekt/api/Severity : java/lang/Enum {
+	public static final field Error Ldev/defekt/api/Severity;
+	public static final field Info Ldev/defekt/api/Severity;
+	public static final field Warning Ldev/defekt/api/Severity;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Ldev/defekt/api/Severity;
+	public static fun values ()[Ldev/defekt/api/Severity;
+}
+
+public final class dev/defekt/api/SourceLocation : java/lang/Comparable {
+	public fun <init> (II)V
+	public fun compareTo (Ldev/defekt/api/SourceLocation;)I
+	public synthetic fun compareTo (Ljava/lang/Object;)I
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getColumn ()I
+	public final fun getLine ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class dev/defekt/api/Suppressor {
+	public abstract fun shouldSuppress (Ldev/defekt/api/Finding;Ldev/defekt/api/DefektFileContext;)Z
+}
+
+public final class dev/defekt/api/TextLocation {
+	public fun <init> (II)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEnd ()I
+	public final fun getStart ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class dev/defekt/api/ValueWithReason {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReason ()Ljava/lang/String;
+	public final fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class dev/defekt/api/ValuesWithReason : java/lang/Iterable, kotlin/jvm/internal/markers/KMappedMarker {
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun iterator ()Ljava/util/Iterator;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class dev/defekt/api/ValuesWithReasonKt {
+	public static final fun valuesWithReason (Ljava/util/List;)Ldev/defekt/api/ValuesWithReason;
+	public static final fun valuesWithReason ([Lkotlin/Pair;)Ldev/defekt/api/ValuesWithReason;
+}
+

@@ -8,13 +8,13 @@ pluginManagement {
 
 // modules are re-enabled incrementally across phases 2-3 as each is ported to FIR
 include("defekt-utils")
-// include("defekt-api")
+include("defekt-api")
 // include("defekt-fir-utils")
 // include("defekt-metrics")
 // include("defekt-suppressors")
-// include("defekt-core")
+include("defekt-core")
 // include("defekt-compiler-plugin")
-// include("defekt-report-sarif")
+include("defekt-report-sarif")
 // include("defekt-generator")
 // includeBuild("defekt-gradle-plugin")
 // include("defekt-rules")

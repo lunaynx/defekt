@@ -3,11 +3,10 @@ plugins {
 }
 
 dependencies {
-    compileOnly(projects.detektApi)
+    api(projects.defektApi)
+    api(projects.defektCore)
     implementation(libs.sarif4k)
 
-    testImplementation(projects.detektTest)
-    testImplementation(projects.detektTestUtils)
-    testImplementation(testFixtures(projects.detektApi))
+    testImplementation(testFixtures(projects.defektApi))
     testImplementation(libs.assertj.core)
 }
