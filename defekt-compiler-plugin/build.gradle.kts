@@ -6,6 +6,7 @@ dependencies {
     compileOnly(libs.kotlin.compilerEmbeddable)
     api(projects.defektApi)
     implementation(projects.defektCore)
+    implementation(projects.defektSuppressors)
     implementation(projects.defektUtils)
 
     testImplementation(libs.kotlin.compilerEmbeddable)

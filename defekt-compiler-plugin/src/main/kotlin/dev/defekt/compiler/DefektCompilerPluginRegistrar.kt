@@ -14,6 +14,7 @@ import dev.defekt.core.config.YamlConfig
 import dev.defekt.core.config.validation.DeprecatedRule
 import dev.defekt.core.config.validation.loadDeprecations
 import dev.defekt.core.resolveRules
+import dev.defekt.suppressors.buildSuppressors
 import org.jetbrains.kotlin.compiler.plugin.CompilerPluginRegistrar
 import org.jetbrains.kotlin.compiler.plugin.ExperimentalCompilerApi
 import org.jetbrains.kotlin.config.CompilerConfiguration
@@ -36,7 +37,7 @@ import kotlin.reflect.cast
 @OptIn(ExperimentalCompilerApi::class)
 class DefektCompilerPluginRegistrar(
     private val explicitRuleSetProviders: List<RuleSetProvider>? = null,
-    private val defaultSuppressorProvider: (Rule) -> List<Suppressor> = { emptyList() },
+    private val defaultSuppressorProvider: (Rule) -> List<Suppressor> = ::buildSuppressors,
 ) : CompilerPluginRegistrar() {
 
     /**

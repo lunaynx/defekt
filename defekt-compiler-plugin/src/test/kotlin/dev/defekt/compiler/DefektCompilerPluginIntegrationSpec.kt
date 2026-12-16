@@ -241,6 +241,11 @@ class DefektCompilerPluginIntegrationSpec {
                         println("alias")
                     }
 
+                    @Suppress("RuntimePrintAlias")
+                    fun suppressedRuntimeAlias() {
+                        println("runtime alias")
+                    }
+
                     @Suppress("ForbiddenSuppress")
                     fun cannotSuppressForbiddenSuppress() {
                         triggerForbiddenSuppress()
@@ -400,6 +405,57 @@ class DefektCompilerPluginIntegrationSpec {
     }
 
     @Test
+    fun `suppresses findings via ignoreAnnotated and ignoreFunction config options`(@TempDir tempDir: Path) {
+        val configPath = writeConfig(
+            tempDir,
+            """
+            testrules:
+              ForbiddenCall:
+                active: true
+                ignoreAnnotated:
+                  - AllowedPrint
+                ignoreFunction:
+                  - ignoredHelper(kotlin.String)
+            """,
+        )
+
+        val result = compile(
+            workDir = tempDir,
+            sources = mapOf(
+                "Suppressed.kt" to """
+                    annotation class AllowedPrint
+
+                    @AllowedPrint
+                    fun annotatedCaller() {
+                        println("allowed via annotation")
+                    }
+
+                    fun ignoredHelper(msg: String) {
+                        println(msg)
+                    }
+
+                    fun reportedCaller() {
+                        println("must report")
+                    }
+                """.trimIndent(),
+            ),
+            pluginOptions = listOf(
+                "plugin:dev.defekt:config=$configPath",
+                "plugin:dev.defekt:basePath=${tempDir.toAbsolutePath()}",
+            ),
+        )
+
+        assertThat(result.exitCode).isEqualTo(ExitCode.OK)
+        assertThat(result.errors).isEmpty()
+        assertThat(result.warnings)
+            .hasSize(1)
+            .allSatisfy { warning ->
+                assertThat(warning.message).contains("[ForbiddenCall]")
+                assertThat(warning.location?.line).isEqualTo(13)
+            }
+    }
+
+    @Test
     fun `discovers custom RuleSetProvider from external jar via ServiceLoader inside kotlinc`(
         @TempDir tempDir: Path,
     ) {
@@ -503,6 +559,18 @@ class DefektCompilerPluginIntegrationSpec {
             add(File(YamlConfig::class.java.protectionDomain.codeSource.location.toURI()).absolutePath)
             add(File(Rule::class.java.protectionDomain.codeSource.location.toURI()).absolutePath)
             add(File(PathFilters::class.java.protectionDomain.codeSource.location.toURI()).absolutePath)
+            add(
+                File(
+                    Class.forName("dev.defekt.suppressors.SuppressorKt")
+                        .protectionDomain.codeSource.location.toURI()
+                ).absolutePath
+            )
+            add(
+                File(
+                    Class.forName("dev.defekt.fir.utils.FirAnnotationExcluder")
+                        .protectionDomain.codeSource.location.toURI()
+                ).absolutePath
+            )
             val snakeYaml = Class.forName("org.snakeyaml.engine.v2.api.Load")
                 .protectionDomain.codeSource.location.toURI()
             add(File(snakeYaml).absolutePath)

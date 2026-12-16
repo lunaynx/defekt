@@ -1,5 +1,6 @@
 package dev.defekt.compiler
 
+import dev.defekt.api.Alias
 import dev.defekt.api.Config
 import dev.defekt.api.Rule
 import dev.defekt.api.RuleName
@@ -13,6 +14,7 @@ import org.jetbrains.kotlin.fir.references.toResolvedCallableSymbol
 import org.jetbrains.kotlin.fir.types.isMarkedNullable
 import org.jetbrains.kotlin.fir.types.resolvedType
 
+@Alias("RuntimePrintAlias")
 internal class ForbiddenCallRule(config: Config) :
     Rule(config, "Flags calls to forbidden kotlin.io.println using FIR symbol resolution.") {
 

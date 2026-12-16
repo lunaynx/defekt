@@ -6,5 +6,5 @@ package dev.defekt.api
  * @property values the aliases of the annotated rule.
  */
 @Target(AnnotationTarget.CLASS)
-@Retention(AnnotationRetention.SOURCE)
+@Retention(AnnotationRetention.RUNTIME)
 annotation class Alias(vararg val values: String)
