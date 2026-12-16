@@ -1,0 +1,25 @@
+public final class dev/defekt/test/assertj/FindingAssert : org/assertj/core/api/AbstractAssert {
+	public fun <init> (Ldev/defekt/api/Finding;)V
+	public final fun getActual ()Ldev/defekt/api/Finding;
+	public final fun hasEndSourceLocation (II)Ldev/defekt/test/assertj/FindingAssert;
+	public final fun hasEndSourceLocation (Ldev/defekt/api/SourceLocation;)Ldev/defekt/test/assertj/FindingAssert;
+	public final fun hasMessage (Ljava/lang/String;)Ldev/defekt/test/assertj/FindingAssert;
+	public final fun hasStartSourceLocation (II)Ldev/defekt/test/assertj/FindingAssert;
+	public final fun hasStartSourceLocation (Ldev/defekt/api/SourceLocation;)Ldev/defekt/test/assertj/FindingAssert;
+	public final fun hasTextLocation (Ldev/defekt/api/TextLocation;)Ldev/defekt/test/assertj/FindingAssert;
+	public final fun hasTextLocation (Ljava/lang/String;)Ldev/defekt/test/assertj/FindingAssert;
+	public final fun hasTextLocation (Lkotlin/Pair;)Ldev/defekt/test/assertj/FindingAssert;
+	public final fun noSuppress ()Ldev/defekt/test/assertj/FindingAssert;
+}
+
+public final class dev/defekt/test/assertj/FindingsAssert : org/assertj/core/api/AbstractListAssert {
+	public fun <init> (Ljava/util/List;)V
+	public synthetic fun newAbstractIterableAssert (Ljava/lang/Iterable;)Lorg/assertj/core/api/AbstractIterableAssert;
+	public synthetic fun toAssert (Ljava/lang/Object;Ljava/lang/String;)Lorg/assertj/core/api/AbstractAssert;
+}
+
+public final class dev/defekt/test/assertj/FindingsAssertionsKt {
+	public static final fun assertThat (Ldev/defekt/api/Finding;)Ldev/defekt/test/assertj/FindingAssert;
+	public static final fun assertThat (Ljava/util/List;)Ldev/defekt/test/assertj/FindingsAssert;
+}
+

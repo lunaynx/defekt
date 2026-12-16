@@ -1,0 +1,249 @@
+package dev.defekt.rules.style
+
+import dev.defekt.api.Config
+import dev.defekt.api.SourceLocation
+import dev.defekt.test.TestConfig
+import dev.defekt.test.assertj.assertThat
+import dev.defekt.test.lint
+import org.junit.jupiter.api.Test
+
+private const val ANNOTATIONS = "annotations"
+
+class ForbiddenAnnotationSpec {
+
+    @Test
+    fun `should report SuppressWarnings usages by default`() {
+        val code = """
+            @SuppressWarnings("unused")
+            fun main() {}
+        """.trimIndent()
+        val findings = ForbiddenAnnotation(Config.empty).lint(code)
+
+        val _ = assertThat(findings).singleElement()
+            .hasStartSourceLocation(SourceLocation(1, 1))
+            .hasTextLocation("@SuppressWarnings")
+
+        val _ = assertThat(findings)
+            .extracting("message")
+            .containsExactly(
+                "The annotation `java.lang.SuppressWarnings` has been forbidden: it is a java annotation. Use `Suppress` instead.",
+            )
+    }
+
+    @Test
+    fun `should report annotations from java lang annotation package by default`() {
+        val code = """
+            import java.lang.annotation.Retention
+            import java.lang.annotation.Documented
+            import java.lang.annotation.Target
+            import java.lang.annotation.Repeatable
+            import java.lang.annotation.RetentionPolicy
+            import java.lang.annotation.ElementType
+            import java.lang.Deprecated
+            @Deprecated
+            @Documented
+            @Retention(RetentionPolicy.RUNTIME)
+            @Target(ElementType.TYPE)
+            @Repeatable(value = SomeClass::class)
+            annotation class SomeClass(val value: Array<SomeClass>)
+        """.trimIndent()
+        val findings = ForbiddenAnnotation(Config.empty).lint(code)
+        val _ = assertThat(findings).satisfiesExactlyInAnyOrder(
+            { val _ = assertThat(it).hasTextLocation("@Deprecated") },
+            { val _ = assertThat(it).hasTextLocation("@Documented") },
+            { val _ = assertThat(it).hasTextLocation("@Retention") },
+            { val _ = assertThat(it).hasTextLocation("@Target") },
+            { val _ = assertThat(it).hasTextLocation("@Repeatable") },
+        )
+    }
+
+    @Test
+    fun `should report nothing when annotations do not match`() {
+        val code = """
+            @SuppressWarnings("unused")
+            fun main() {}
+        """.trimIndent()
+        val findings = ForbiddenAnnotation(
+            TestConfig(ANNOTATIONS to listOf("kotlin.jvm.Transient")),
+        ).lint(code)
+        assertThat(findings).isEmpty()
+    }
+
+    @Test
+    fun `should report annotation call when the fully qualified name is used`() {
+        val code = """
+            @java.lang.SuppressWarnings("unused")
+            fun main() {}
+        """.trimIndent()
+        val findings = ForbiddenAnnotation(
+            TestConfig(ANNOTATIONS to listOf("java.lang.SuppressWarnings")),
+        ).lint(code)
+        val _ = assertThat(findings).singleElement()
+            .hasTextLocation("@java.lang.SuppressWarnings")
+    }
+
+    @Test
+    fun `should report multiple different annotations`() {
+        val code = """
+            @SuppressWarnings("unused")
+            data class SomeClass(
+                @Transient
+                @Volatile
+                var transient: String? = null
+            )
+        """.trimIndent()
+        val findings = ForbiddenAnnotation(
+            TestConfig(
+                ANNOTATIONS to listOf(
+                    "java.lang.SuppressWarnings",
+                    "kotlin.jvm.Transient",
+                    "kotlin.jvm.Volatile",
+                ),
+            ),
+        ).lint(code)
+        val _ = assertThat(findings).satisfiesExactlyInAnyOrder(
+            { val _ = assertThat(it).hasTextLocation("@SuppressWarnings") },
+            { val _ = assertThat(it).hasTextLocation("@Transient") },
+            { val _ = assertThat(it).hasTextLocation("@Volatile") },
+        )
+    }
+
+    @Test
+    fun `should report annotation on class`() {
+        val code = """
+            @SuppressWarnings("unused")
+            class SomeClass
+        """.trimIndent()
+        val findings = ForbiddenAnnotation(
+            TestConfig(ANNOTATIONS to listOf("java.lang.SuppressWarnings")),
+        ).lint(code)
+        val _ = assertThat(findings).singleElement()
+            .hasTextLocation("@SuppressWarnings")
+    }
+
+    @Test
+    fun `should report annotation on method`() {
+        val code = """
+            class SomeClass {
+                @SuppressWarnings("unused")
+                fun someMethod(){}
+            }
+        """.trimIndent()
+        val findings = ForbiddenAnnotation(
+            TestConfig(ANNOTATIONS to listOf("java.lang.SuppressWarnings")),
+        ).lint(code)
+        val _ = assertThat(findings).singleElement()
+            .hasTextLocation("@SuppressWarnings")
+    }
+
+    @Test
+    fun `should report annotation on field`() {
+        val code = """
+            class SomeClass {
+                @SuppressWarnings("unused")
+                val someField: String = "lalala"
+            }
+        """.trimIndent()
+        val findings = ForbiddenAnnotation(
+            TestConfig(ANNOTATIONS to listOf("java.lang.SuppressWarnings")),
+        ).lint(code)
+        val _ = assertThat(findings).singleElement()
+            .hasTextLocation("@SuppressWarnings")
+    }
+
+    @Test
+    fun `should report annotation on function parameter`() {
+        val code = """
+            fun main(@SuppressWarnings("unused") args: Array<String>){}
+        """.trimIndent()
+        val findings = ForbiddenAnnotation(
+            TestConfig(ANNOTATIONS to listOf("java.lang.SuppressWarnings")),
+        ).lint(code)
+        val _ = assertThat(findings).singleElement()
+            .hasTextLocation("@SuppressWarnings")
+    }
+
+    @Test
+    fun `should report annotation on constructor`() {
+        val code = """
+            class SomeClass {
+                @SuppressWarnings("unused")
+                constructor(s: String)
+                constructor(t: Int)
+            }
+        """.trimIndent()
+        val findings = ForbiddenAnnotation(
+            TestConfig(ANNOTATIONS to listOf("java.lang.SuppressWarnings")),
+        ).lint(code)
+        val _ = assertThat(findings).singleElement()
+            .hasTextLocation("@SuppressWarnings")
+    }
+
+    @Test
+    fun `should report annotation on local variable`() {
+        val code = """
+            fun some(): Int {
+                @SuppressWarnings("unused")
+                val q = "1234"
+                return 10
+            }
+        """.trimIndent()
+        val findings = ForbiddenAnnotation(
+            TestConfig(ANNOTATIONS to listOf("java.lang.SuppressWarnings")),
+        ).lint(code)
+        val _ = assertThat(findings).singleElement()
+            .hasTextLocation("@SuppressWarnings")
+    }
+
+    @Test
+    fun `should report nested annotations`() {
+        val code = """
+            import kotlin.Deprecated
+            @Deprecated(message = "unused", replaceWith = ReplaceWith("bar"))
+            fun foo() = "1234"
+        """.trimIndent()
+        val findings = ForbiddenAnnotation(
+            TestConfig(ANNOTATIONS to listOf("kotlin.ReplaceWith")),
+        ).lint(code)
+        val _ = assertThat(findings).singleElement()
+            .hasTextLocation("ReplaceWith")
+    }
+
+    @Test
+    fun `should report aliased annotations`() {
+        val code = """
+            typealias Doc = java.lang.annotation.Documented
+            @Doc
+            annotation class AnnotationClass
+        """.trimIndent()
+        val findings = ForbiddenAnnotation(Config.empty).lint(code)
+        val _ = assertThat(findings).singleElement()
+            .hasTextLocation("@Doc")
+    }
+
+    @Test
+    fun `should report annotations for expressions`() {
+        val code = """
+            val x = 0 + @Suppress("UnnecessaryParentheses") (((1)+(2))) + 3
+        """.trimIndent()
+        val findings = ForbiddenAnnotation(
+            TestConfig(ANNOTATIONS to listOf("kotlin.Suppress")),
+        ).lint(code)
+        val _ = assertThat(findings).singleElement()
+            .hasTextLocation("@Suppress")
+    }
+
+    @Test
+    fun `should report annotations for blocks`() {
+        val code = """
+            fun f(list: List<String>) {
+                list.map @Suppress("x") { it.length }
+            }
+        """.trimIndent()
+        val findings = ForbiddenAnnotation(
+            TestConfig(ANNOTATIONS to listOf("kotlin.Suppress")),
+        ).lint(code)
+        val _ = assertThat(findings).singleElement()
+            .hasTextLocation("@Suppress")
+    }
+}

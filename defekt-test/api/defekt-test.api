@@ -1,0 +1,28 @@
+public final class dev/defekt/test/FakeLanguageVersionSettingsKt {
+	public static final fun FakeLanguageVersionSettings (Lorg/jetbrains/kotlin/config/ExplicitApiMode;)Lorg/jetbrains/kotlin/config/LanguageVersionSettingsImpl;
+	public static synthetic fun FakeLanguageVersionSettings$default (Lorg/jetbrains/kotlin/config/ExplicitApiMode;ILjava/lang/Object;)Lorg/jetbrains/kotlin/config/LanguageVersionSettingsImpl;
+}
+
+public final class dev/defekt/test/FindingExtensionsKt {
+	public static final fun getLocation (Ldev/defekt/api/Finding;)Ldev/defekt/api/Location;
+}
+
+public final class dev/defekt/test/RuleExtensionsKt {
+	public static final fun lint (Ldev/defekt/api/Rule;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;Lorg/jetbrains/kotlin/config/LanguageVersionSettings;Ljava/util/Map;)Ljava/util/List;
+	public static synthetic fun lint$default (Ldev/defekt/api/Rule;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;Lorg/jetbrains/kotlin/config/LanguageVersionSettings;Ljava/util/Map;ILjava/lang/Object;)Ljava/util/List;
+}
+
+public final class dev/defekt/test/TestConfig : dev/defekt/api/Config {
+	public fun <init> (Ldev/defekt/api/Config;[Lkotlin/Pair;)V
+	public fun <init> ([Lkotlin/Pair;)V
+	public fun getParent ()Ldev/defekt/api/Config;
+	public synthetic fun subConfig (Ljava/lang/String;)Ldev/defekt/api/Config;
+	public fun subConfig (Ljava/lang/String;)Ldev/defekt/test/TestConfig;
+	public fun subConfigKeys ()Ljava/util/Set;
+	public fun valueOrNull (Ljava/lang/String;Lkotlin/reflect/KClass;)Ljava/lang/Object;
+}
+
+public final class dev/defekt/test/TestConfigKt {
+	public static final fun toConfig (Ldev/defekt/api/ValueWithReason;)Ljava/util/Map;
+}
+

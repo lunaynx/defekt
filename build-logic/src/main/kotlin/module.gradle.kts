@@ -20,18 +20,15 @@ tasks.withType<Test>().configureEach {
     maxParallelForks = (Runtime.getRuntime().availableProcessors() / 2).coerceAtLeast(1)
     systemProperty("junit.jupiter.testinstance.lifecycle.default", "per_class")
     systemProperty("junit.platform.discovery.issue.severity.critical", "INFO")
-    val compileTestSnippets = providers.gradleProperty("compile-test-snippets").orNull.toBoolean()
-    systemProperty("compile-test-snippets", compileTestSnippets)
 
     maxHeapSize = "3g"
 
     testLogging {
-        // set options for log level LIFECYCLE
         events = setOf(
             TestLogEvent.FAILED,
             TestLogEvent.STANDARD_ERROR,
             TestLogEvent.STANDARD_OUT,
-            TestLogEvent.SKIPPED
+            TestLogEvent.SKIPPED,
         )
         exceptionFormat = TestExceptionFormat.FULL
         showExceptions = true
@@ -45,7 +42,6 @@ tasks.withType<Test>().configureEach {
 
     configure<DevelocityTestConfiguration> {
         testRetry {
-            @Suppress("MagicNumber")
             if (providers.environmentVariable("CI").isPresent) {
                 maxRetries = 3
                 maxFailures = 20
@@ -65,9 +61,8 @@ kotlin {
         jvmDefault = JvmDefaultMode.NO_COMPATIBILITY
         freeCompilerArgs.add("-Xreturn-value-checker=check")
 
-        if (project.name != "detekt-gradle-plugin") {
-            // Only enable progressive mode in non-DGP modules. DGP doesn't compile with latest language version so
-            // progressive mode is not appropriate.
+        if (project.name != "defekt-gradle-plugin") {
+            // progressive mode only applies to modules targeting the latest language version
             progressiveMode = true
 
             freeCompilerArgs.add("-Xstrict-equality-for-structural-classes")
@@ -107,8 +102,8 @@ tasks.withType<KotlinJvmCompile>().configureEach {
 
 java {
     withSourcesJar()
-    if (project.name !in setOf("detekt-gradle-plugin", "detekt-test-junit")) {
-        // DGP uses different versions of kotlin-gradle-api in test runtime and compile time
+    if (project.name != "defekt-gradle-plugin") {
+        // gradle plugin uses separate kotlin gradle api versions for compile and test runtime
         consistentResolution {
             useCompileClasspathVersions()
         }

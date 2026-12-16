@@ -2,32 +2,32 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinProjectExtension
 import kotlin.io.path.createDirectories
 
 project.plugins.withId("org.jetbrains.kotlin.jvm") {
-    val detektGenerator = configurations.dependencyScope("detektGenerator")
-    val detektGeneratorClasspath = configurations.resolvable("detektGeneratorClasspath") {
-        extendsFrom(detektGenerator)
+    val defektGenerator = configurations.dependencyScope("defektGenerator")
+    val defektGeneratorClasspath = configurations.resolvable("defektGeneratorClasspath") {
+        extendsFrom(defektGenerator)
     }
 
     dependencies {
-        detektGenerator(project(":detekt-generator"))
+        defektGenerator(project(":defekt-generator"))
     }
 
     val kotlinExtension = project.extensions.getByType<KotlinProjectExtension>()
     val mainSourceSet = kotlinExtension.sourceSets.getByName("main")
     val kotlinDirs = mainSourceSet.kotlin.sourceDirectories
-    val generatedDetektDir = project.layout.buildDirectory.map { it.dir("generated").dir("detekt").asFile }
-    val configDir = generatedDetektDir.map { it.resolve("config") }
-    val documentationDir = generatedDetektDir.map { it.resolve("documentation") }
+    val generatedDefektDir = project.layout.buildDirectory.map { it.dir("generated").dir("defekt").asFile }
+    val configDir = generatedDefektDir.map { it.resolve("config") }
+    val documentationDir = generatedDefektDir.map { it.resolve("documentation") }
 
     val generateConfig = tasks.register<JavaExecCacheable>("generateConfig") {
         inputs.files(kotlinDirs)
             .withPathSensitivity(PathSensitivity.RELATIVE)
-        outputs.dir(generatedDetektDir)
+        outputs.dir(generatedDefektDir)
 
-        classpath = files(detektGeneratorClasspath)
-        mainClass = "dev.detekt.generator.Main"
+        classpath = files(defektGeneratorClasspath)
+        mainClass = "dev.defekt.generator.Main"
 
         doFirst {
-            generatedDetektDir.get().deleteRecursively()
+            generatedDefektDir.get().deleteRecursively()
             configDir.get().toPath().createDirectories()
             documentationDir.get().toPath().createDirectories()
         }
@@ -44,7 +44,7 @@ project.plugins.withId("org.jetbrains.kotlin.jvm") {
         }
     }
 
-    val extension = project.extensions.create<DetektGeneratorExtension>("detektGeneratorConfig").apply {
+    val extension = project.extensions.create<DefektGeneratorExtension>("defektGeneratorConfig").apply {
         addConfigToResources.convention(true)
     }
 
@@ -84,7 +84,7 @@ project.plugins.withId("org.jetbrains.kotlin.jvm") {
     }
 }
 
-interface DetektGeneratorExtension {
+interface DefektGeneratorExtension {
     val addConfigToResources: Property<Boolean>
 }
 

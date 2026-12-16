@@ -1,204 +1,76 @@
-# AGENTS.md - AI Coding Agent Guidelines for detekt
+# AGENTS.md - AI Coding Agent Guidelines for defekt
 
-This document provides guidance for AI coding agents (Claude, Codex, Copilot, etc.) working on the detekt codebase. For human contributors, please see [CONTRIBUTING.md](.github/CONTRIBUTING.md).
+> **CRITICAL — Pull Request Target Policy**
+>
+> **All pull requests MUST target the fork (`https://github.com/lunaynx/defekt`) and NEVER upstream `detekt/detekt`, unless Luna explicitly requests otherwise.**
+> Never open PRs, issues, comments, or push branches to `detekt/detekt`.
+
+This document provides guidance for AI coding agents working on the **defekt** (`dev.defekt`) codebase.
 
 ## Project Overview
 
-**detekt** is a static code analysis tool for Kotlin. It provides:
-- Code smell analysis with 200+ built-in rules
-- Highly configurable rule sets
-- Multiple report formats (HTML, Markdown, SARIF, Checkstyle XML)
-- Extensibility through custom rules, processors, and reports
-- Gradle plugin and CLI interfaces
+**defekt** is a Kotlin 2.5.0 compiler plugin for static code analysis (inspired by Error Prone for Java, forked and re-architected from detekt). It provides:
+- Native K2 FIR + LightTree analysis running directly inside `kotlinc` with always-on type resolution
+- Compiler-native warning/error reporting (including per-rule severity promotion, `-Werror`, and native `@Suppress`)
+- Built-in rule sets covering bugs, complexity, coroutines, comments, empty blocks, exceptions, naming, performance, standard library, style, libraries, and rule authors
+- YAML configuration (`defekt.yml`) and XML baseline filtering during compilation, plus a Gradle `defektBaseline` task that generates/updates baselines from compiler output
+- Optional SARIF reporting and custom rule jars loaded onto the compiler plugin classpath
+- Non-goals: no `ktlint` wrapper/autocorrect, no "type resolution off" (Light) mode, and no standalone post-compilation CLI pass
 
 ## Development Environment
 
 ### Prerequisites
-- JDK 17+ required for the build
-  - Note that some detekt-gradle-plugin tests only run on JDK 19 or lower
-  - JDK 17 must be available for build-logic JVM toolchain
-- Android SDK must be installed to execute certain tests. They will be skipped if the SDK is not installed. This is only an issue if making changes to detekt-gradle-plugin.
-
-### Initial Setup
-```bash
-# Clone and enter the repository
-git clone https://github.com/detekt/detekt.git
-cd detekt
-
-# NOTE: Only required before running Gradle plugin functional tests
-# ./gradlew publishToMavenLocal
-
-# Build (excluding slow documentation generation)
-./gradlew build -x dokkaGenerate
-```
+- JDK 17+ target (Gradle toolchain provisions JDK 27 for compilation via Foojay)
+- Gradle wrapper (`./gradlew`, Gradle 9.9.4)
+- Kotlin 2.5.0 (`kotlin-compiler-embeddable` and `kotlin-gradle-plugin-api`)
 
 ### Verification Commands
 ```bash
-# Run detekt on itself (must pass before submitting PRs)
-./gradlew detektMain detektTest detektFunctionalTest detektTestFixtures
+# Build and test included modules
+./gradlew check
 
-# Run all tests (including functional tests)
-./gradlew test detektFunctionalTest detektFunctionalTestMinSupportedGradle
+# Build and test a specific module
+./gradlew :defekt-utils:check
 
-# Generate documentation (when modifying rules)
-./gradlew generateDefaultDetektConfig generateDeprecationList
+# Build the Gradle plugin composite build (once enabled)
+./gradlew -pdefekt-gradle-plugin check
+
+# Generate default config and deprecation metadata (when modifying rules)
+./gradlew generateDefaultDefektConfig generateDeprecationList
 ```
 
 ## Project Structure
 
 Key modules:
-- `detekt-api/` - Public API for extending detekt
-- `detekt-core/` - Core analysis engine
-- `detekt-cli/` - Command-line interface
-- `detekt-gradle-plugin/` - Gradle plugin (composite build in `detekt-gradle-plugin/`)
-- `detekt-rules-*/` - Rule implementations by category (style, complexity, performance, etc.)
-- `detekt-report-*/` - Report format implementations
-- `detekt-test/` - Testing utilities
+- `defekt-api/` - Public API for rules, rule sets, configuration, findings, and extensions
+- `defekt-fir-utils/` - Shared FIR and LightTree utilities for rules
+- `defekt-metrics/` - Code metrics (cyclomatic complexity, cognitive complexity, LOC)
+- `defekt-suppressors/` - Rule suppressors (`ignoreAnnotated`, `ignoreFunction`)
+- `defekt-utils/` - Shared path, YAML, resource, and markdown utilities
+- `defekt-core/` - Configuration loading/validation, baseline XML, and core rule execution
+- `defekt-compiler-plugin/` - Kotlin 2.5.0 compiler plugin (`CompilerPluginRegistrar`, `CommandLineProcessor`, FIR checkers, dynamic diagnostic factories)
+- `defekt-gradle-plugin/` - Gradle `KotlinCompilerPluginSupportPlugin` composite build (`defekt` DSL, `defektBaseline`, `defektGenerateConfig`, `ReportMergeTask`)
+- `defekt-generator/` - Documentation and default configuration generator
+- `defekt-report-sarif/` - SARIF report renderer
+- `defekt-rules/` & `defekt-rules-*/` - Built-in rule implementations by category
+- `defekt-test/`, `defekt-test-assertj/`, `defekt-test-utils/` - In-process FIR test harness and assertions
 
 ## Code Conventions
 
-- Follow [Kotlin coding conventions](https://kotlinlang.org/docs/reference/coding-conventions.html)
-- Code style is enforced by detekt via the `detekt` Gradle tasks
-- Use settings from [.editorconfig](.editorconfig)
-- Test classes must use the `Spec.kt` suffix
-- All code in `detekt-api` and rules must be documented with KDoc
+- Follow [Kotlin coding conventions](https://kotlinlang.org/docs/reference/coding-conventions.html) and [.editorconfig](.editorconfig)
+- Use explicit imports rather than fully qualified names in code
+- Avoid `lateinit`; prefer constructor parameters or `lazy`
+- Justify every `!!`, `@OptIn`, and `@Suppress` with a brief comment at the narrowest scope
+- Use multi-line KDoc ending with a period for public APIs and rules; use lowercase non-doc line comments describing current state only
+- Test classes must use the `Spec.kt` suffix and JUnit 5
 
-## Testing Requirements
+## Commit & Contribution Policy
 
-- Use [JUnit 5](https://junit.org/junit5/docs/current/user-guide/) for testing
-- For rules requiring type resolution, annotate test classes with `@KotlinCoreEnvironmentTest`
-- Test new rules with `--run-rule RuleSet:RuleId` option for isolation testing
-
-## CI/CD Pipeline
-
-The CI workflow is located in `.github/workflows/`. Key checks:
-- `./gradlew build` - Full build and test suite
-- Self-analysis with detekt on all source sets
-- Code coverage reporting
-
----
-
-## AI Contribution Policy
-
-This is an open-source project. All contributions, whether from humans or AI agents, are held to the same standards.
-
-### Requirements for AI-Assisted PRs
-
-1. **CI Checks Must Pass**
-   - All automated checks must be green before merge
-   - Run `./gradlew build` and `./gradlew detektMain detektTest` locally first
-
-2. **Test Coverage**
-   - Increase or maintain test coverage with your changes
-   - Every new rule or feature must include comprehensive tests
-   - Bug fixes should include regression tests
-
-3. **Commit Attribution**
-   - AI agents must be credited as commit co-authors
-   - Use `Co-authored-by:` trailer in commit messages
-   - Example:
-     ```
-     feat: add new rule for detecting X
-
-     Co-authored-by: Claude <claude@anthropic.com>
-     Co-authored-by: Your Name <you@example.com>
-     ```
-
-4. **No Batch AI Responses**
-   - Do not use AI to reply to review comments in bulk
-   - Each response should be contextual and thoughtful
-   - Human judgment must guide the conversation
-
-5. **Trust But Verify**
-   - AI-generated code must be reviewed by humans
-   - Verify that generated code is accurate and idiomatic
-   - Ensure alignment with detekt's architecture and conventions
-
-6. **No Spam PRs**
-   - Do not create PRs to artificially inflate contribution counts
-   - Each PR must provide genuine value to the project
-   - Trivial changes should be bundled appropriately
-
-7. **Review Policy**
-   - PRs should not be reviewed by the same AI model that authored them
-   - Human reviews are always welcome and encouraged
-   - Reviews from different AI models (not the author) are acceptable
-
-### What We Expect from AI-Generated Contributions
-
-- **Accuracy**: Code must be correct and well-tested
-- **Idiomatic**: Follow Kotlin best practices and detekt conventions
-- **Documented**: Include proper KDoc for public APIs and rules
-- **Focused**: PRs should address a single concern
-- **Transparent**: Clearly indicate AI involvement in the PR description
-
-### Unacceptable AI Usage
-
-- Submitting PRs with no human review or oversight
-- Using AI to generate meaningless or low-quality contributions
-- Copying AI responses directly into review comments without context
-- Attempting to game contribution metrics
-
-### Human Explanation Requests
-
-Maintainers may request a human provide comments, explanations, or justifications at any time. AI cannot be solely relied upon in these cases. AI-assisted responses are acceptable (e.g., tweaking wording, grammar, adjusting for clarity), but human judgment must guide the conversation.
-
----
-
-## Implementing New Rules
-
-When an AI agent implements a new rule:
-
-1. Add the rule to the appropriate `RuleSetProvider`
-2. Include comprehensive KDoc with `<noncompliant>` and `<compliant>` examples
-3. Write thorough tests using `lint()` or `compileAndLintWithContext()`
-4. Run `./gradlew generateDefaultDetektConfig generateDeprecationList` to update config files
-5. Optionally test with `--run-rule RuleSet:RuleId` on real Kotlin projects to verify behavior
-
-### Rule Documentation Requirements
-
-```kotlin
-/**
- * Summary of what the rule detects.
- *
- * Detailed explanation of why this is a code smell
- * and how to fix it.
- *
- * <noncompliant>
- * // Bad code example
- * </noncompliant>
- *
- * <compliant>
- * // Good code example
- * </compliant>
- */
-class MyRule(config: Config) : Rule(config) {
-    // Implementation
-}
-```
-
-## Security
-
-If you discover a security vulnerability, please report it to **security@detekt.dev**. See [SECURITY.md](SECURITY.md) for the full security policy.
-
-AI agents should **never** submit PRs that:
-- Introduce security vulnerabilities (OWASP Top 10, etc.)
-- Disable or weaken existing security measures
-- Expose sensitive information in logs or error messages
+- Follow [Conventional Commits](https://www.conventionalcommits.org/) with subject lines <= 72 characters
+- Credit AI agents with a `Co-authored-by:` trailer in commit messages
+- **Always target `https://github.com/lunaynx/defekt` for PRs and never upstream `detekt/detekt`**
+- All automated checks (`./gradlew check`) must pass before commit/PR
 
 ## License
 
-This project is licensed under the [Apache License 2.0](LICENSE). By contributing, you agree that your contributions will be licensed under the same terms.
-
-## Resources
-
-- [detekt Website](https://detekt.dev)
-- [README](README.md) - Project overview and quick start
-- [Contributing Guide](.github/CONTRIBUTING.md) - Full contribution guidelines
-- [Code of Conduct](.github/CODE_OF_CONDUCT.md) - Community standards
-- [Security Policy](SECURITY.md) - Vulnerability reporting
-- [Type Resolution Guide](website/docs/gettingstarted/type-resolution.md)
-
----
-
-*This file follows the [AGENTS.md](https://agents.md) open format specification, stewarded by the Agentic AI Foundation under the Linux Foundation.*
+This project is licensed under the [Apache License 2.0](LICENSE).

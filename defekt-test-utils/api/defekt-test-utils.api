@@ -1,0 +1,66 @@
+public final class dev/defekt/test/utils/CollectingMessageCollector : org/jetbrains/kotlin/cli/common/messages/MessageCollector {
+	public fun <init> ()V
+	public fun clear ()V
+	public final fun getMessages ()Ljava/util/List;
+	public fun hasErrors ()Z
+	public fun report (Lorg/jetbrains/kotlin/cli/common/messages/CompilerMessageSeverity;Ljava/lang/String;Lorg/jetbrains/kotlin/cli/common/messages/CompilerMessageSourceLocation;)V
+}
+
+public final class dev/defekt/test/utils/CompilerMessage {
+	public fun <init> (Lorg/jetbrains/kotlin/cli/common/messages/CompilerMessageSeverity;Ljava/lang/String;Lorg/jetbrains/kotlin/cli/common/messages/CompilerMessageSourceLocation;)V
+	public final fun component1 ()Lorg/jetbrains/kotlin/cli/common/messages/CompilerMessageSeverity;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Lorg/jetbrains/kotlin/cli/common/messages/CompilerMessageSourceLocation;
+	public final fun copy (Lorg/jetbrains/kotlin/cli/common/messages/CompilerMessageSeverity;Ljava/lang/String;Lorg/jetbrains/kotlin/cli/common/messages/CompilerMessageSourceLocation;)Ldev/defekt/test/utils/CompilerMessage;
+	public static synthetic fun copy$default (Ldev/defekt/test/utils/CompilerMessage;Lorg/jetbrains/kotlin/cli/common/messages/CompilerMessageSeverity;Ljava/lang/String;Lorg/jetbrains/kotlin/cli/common/messages/CompilerMessageSourceLocation;ILjava/lang/Object;)Ldev/defekt/test/utils/CompilerMessage;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getLocation ()Lorg/jetbrains/kotlin/cli/common/messages/CompilerMessageSourceLocation;
+	public final fun getMessage ()Ljava/lang/String;
+	public final fun getSeverity ()Lorg/jetbrains/kotlin/cli/common/messages/CompilerMessageSeverity;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class dev/defekt/test/utils/DefektTestCompiler {
+	public static final field INSTANCE Ldev/defekt/test/utils/DefektTestCompiler;
+	public final fun compileFir (Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Lorg/jetbrains/kotlin/config/LanguageVersionSettings;Ljava/util/Map;Ljava/util/List;Ljava/util/List;)Ldev/defekt/test/utils/FirCompilationResult;
+	public static synthetic fun compileFir$default (Ldev/defekt/test/utils/DefektTestCompiler;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Lorg/jetbrains/kotlin/config/LanguageVersionSettings;Ljava/util/Map;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)Ldev/defekt/test/utils/FirCompilationResult;
+	public final fun compileWithK2Jvm (Ljava/util/Map;Ljava/nio/file/Path;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/Map;)Ldev/defekt/test/utils/K2JvmCompilationResult;
+	public static synthetic fun compileWithK2Jvm$default (Ldev/defekt/test/utils/DefektTestCompiler;Ljava/util/Map;Ljava/nio/file/Path;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/Map;ILjava/lang/Object;)Ldev/defekt/test/utils/K2JvmCompilationResult;
+	public final fun defaultClasspathRoots ()Ljava/util/List;
+}
+
+public final class dev/defekt/test/utils/FirCompilationResult {
+	public fun <init> (Ljava/util/List;Lorg/jetbrains/kotlin/fir/FirSession;Lorg/jetbrains/kotlin/diagnostics/impl/DiagnosticsCollectorImpl;)V
+	public final fun getDiagnostics ()Ljava/util/List;
+	public final fun getDiagnosticsCollector ()Lorg/jetbrains/kotlin/diagnostics/impl/DiagnosticsCollectorImpl;
+	public final fun getFiles ()Ljava/util/List;
+	public final fun getSession ()Lorg/jetbrains/kotlin/fir/FirSession;
+}
+
+public final class dev/defekt/test/utils/K2JvmCompilationResult {
+	public fun <init> (Lorg/jetbrains/kotlin/cli/common/ExitCode;Ljava/util/List;Ljava/nio/file/Path;)V
+	public final fun getErrors ()Ljava/util/List;
+	public final fun getExitCode ()Lorg/jetbrains/kotlin/cli/common/ExitCode;
+	public final fun getInfos ()Ljava/util/List;
+	public final fun getMessages ()Ljava/util/List;
+	public final fun getOutputDir ()Ljava/nio/file/Path;
+	public final fun getWarnings ()Ljava/util/List;
+}
+
+public final class dev/defekt/test/utils/NullPrintStream : java/io/PrintStream {
+	public fun <init> ()V
+}
+
+public final class dev/defekt/test/utils/ResourcesKt {
+	public static final fun readResourceContent (Ljava/lang/String;)Ljava/lang/String;
+	public static final fun resource (Ljava/lang/String;)Ljava/net/URI;
+	public static final fun resourceAsPath (Ljava/lang/String;)Ljava/nio/file/Path;
+	public static final fun resourceUrl (Ljava/lang/String;)Ljava/net/URL;
+}
+
+public final class dev/defekt/test/utils/StringPrintStream : java/io/PrintStream {
+	public fun <init> ()V
+	public fun toString ()Ljava/lang/String;
+}
+
