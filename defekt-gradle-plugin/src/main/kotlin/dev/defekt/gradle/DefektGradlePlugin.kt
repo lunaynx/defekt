@@ -81,6 +81,13 @@ class DefektGradlePlugin : KotlinCompilerPluginSupportPlugin {
             "defekt/$targetName/${kotlinCompilation.compilationName}/findings"
         )
 
+        val ignoreFailuresProperty = project.providers.gradleProperty(IGNORE_FAILURES_PROPERTY)
+            .map { it.toBoolean() }
+            .orElse(false)
+        val effectiveIgnoreFailures = extension.ignoreFailures.zip(ignoreFailuresProperty) { ext, prop ->
+            ext || prop
+        }
+
         val baselineInputFiles = extension.baseline.map { file ->
             if (file.asFile.exists()) listOf(file.asFile) else emptyList()
         }.orElse(emptyList())
@@ -98,7 +105,7 @@ class DefektGradlePlugin : KotlinCompilerPluginSupportPlugin {
             val _ = compileTask.inputs.property("defektBuildUponDefaultConfig", extension.buildUponDefaultConfig)
             val _ = compileTask.inputs.property("defektAllRules", extension.allRules)
             val _ = compileTask.inputs.property("defektAllErrors", extension.allErrors)
-            val _ = compileTask.inputs.property("defektIgnoreFailures", extension.ignoreFailures)
+            val _ = compileTask.inputs.property("defektIgnoreFailures", effectiveIgnoreFailures)
             val _ = compileTask.inputs.property("defektDebug", extension.debug)
             val _ = compileTask.inputs.property("defektErrors", extension.errors)
             val _ = compileTask.inputs.property("defektWarnings", extension.warnings)
@@ -129,7 +136,7 @@ class DefektGradlePlugin : KotlinCompilerPluginSupportPlugin {
         val infos = extension.infos
         val disabled = extension.disabled
         val allErrors = extension.allErrors
-        val ignoreFailures = extension.ignoreFailures
+        val ignoreFailures = effectiveIgnoreFailures
         val debug = extension.debug
 
         return project.provider {

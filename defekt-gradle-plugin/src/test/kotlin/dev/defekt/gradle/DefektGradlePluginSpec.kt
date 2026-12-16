@@ -67,6 +67,21 @@ class DefektGradlePluginSpec {
     }
 
     @Test
+    fun `overrides explicit ignoreFailures false when gradle property is true`(@TempDir tempDir: Path) {
+        val project = createKotlinJvmProject(tempDir, mapOf("defekt.ignoreFailures" to "true"))
+        val plugin = project.plugins.getPlugin(DefektGradlePlugin::class.java)
+        val extension = project.extensions.getByType(DefektExtension::class.java)
+        extension.ignoreFailures.set(false)
+
+        val kotlin = project.extensions.getByType(KotlinJvmProjectExtension::class.java)
+        val mainCompilation = kotlin.target.compilations.getByName("main")
+        val options = plugin.applyToCompilation(mainCompilation).get()
+        val byKey = options.groupBy({ it.key }, { it.value })
+
+        assertThat(byKey["ignoreFailures"]).containsExactly("true")
+    }
+
+    @Test
     fun `wires defektPlugins into compiler plugin classpaths`(@TempDir tempDir: Path) {
         val project = createKotlinJvmProject(tempDir)
         val nativeClasspath = project.configurations.getByName("kotlinNativeCompilerPluginClasspath")
