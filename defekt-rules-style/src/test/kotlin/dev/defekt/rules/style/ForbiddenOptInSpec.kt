@@ -1,0 +1,114 @@
+package dev.defekt.rules.style
+
+import dev.defekt.api.ValueWithReason
+import dev.defekt.test.TestConfig
+import dev.defekt.test.assertj.assertThat
+import dev.defekt.test.lint
+import dev.defekt.test.toConfig
+import org.intellij.lang.annotations.Language
+import org.junit.jupiter.api.Test
+
+@Language("kotlin")
+private const val ANNOTATION_DECLARATIONS = """
+    package annotations
+
+    @RequiresOptIn(message = "This API is forbidden.")
+    @Retention(AnnotationRetention.BINARY)
+    @Target(AnnotationTarget.CLASS, AnnotationTarget.FUNCTION)
+    annotation class ForbiddenApi
+
+    @RequiresOptIn(message = "This API is not allowed.")
+    @Retention(AnnotationRetention.BINARY)
+    @Target(AnnotationTarget.CLASS, AnnotationTarget.FUNCTION)
+    annotation class DoNotUseApi
+
+    @RequiresOptIn(message = "This API is ok to be used.")
+    @Retention(AnnotationRetention.BINARY)
+    @Target(AnnotationTarget.CLASS, AnnotationTarget.FUNCTION)
+    annotation class AllowedApi
+"""
+
+class ForbiddenOptInSpec {
+    private val optInConfig = TestConfig(
+        "markerClasses" to listOf(
+            ValueWithReason("ForbiddenApi").toConfig(),
+            ValueWithReason("DoNotUseApi", "Do not use!").toConfig(),
+        ),
+    )
+
+    @Test
+    fun `should not report violation if no forbidden opt-ins are used`() {
+        val code = """
+            import annotations.*
+
+            @OptIn(AllowedApi::class)
+            fun main() {}
+        """.trimIndent()
+        val findings = ForbiddenOptIn(optInConfig).lint(code, ANNOTATION_DECLARATIONS)
+
+        assertThat(findings).isEmpty()
+    }
+
+    @Test
+    fun `should report single forbidden opt-in without a stating a reason`() {
+        val code = """
+            import annotations.*
+
+            @OptIn(ForbiddenApi::class)
+            fun main() {}
+        """.trimIndent()
+        val findings = ForbiddenOptIn(optInConfig).lint(code, ANNOTATION_DECLARATIONS)
+
+        val _ = assertThat(findings).singleElement()
+            .hasStartSourceLocation(3, 1)
+            .hasMessage("The opt-in `ForbiddenApi` has been forbidden in the detekt config.")
+    }
+
+    @Test
+    fun `should report single forbidden opt-in showing the reason`() {
+        val code = """
+            import annotations.*
+
+            @OptIn(DoNotUseApi::class)
+            fun main() {}
+        """.trimIndent()
+        val findings = ForbiddenOptIn(optInConfig).lint(code, ANNOTATION_DECLARATIONS)
+
+        val _ = assertThat(findings).singleElement()
+            .hasStartSourceLocation(3, 1)
+            .hasMessage("The opt-in `DoNotUseApi` has been forbidden: Do not use!")
+    }
+
+    @Test
+    fun `should report multiple forbidden opt-ins`() {
+        val code = """
+            import annotations.*
+
+            @OptIn(DoNotUseApi::class, AllowedApi::class, ForbiddenApi::class)
+            fun main() {}
+        """.trimIndent()
+        val findings = ForbiddenOptIn(optInConfig).lint(code, ANNOTATION_DECLARATIONS)
+
+        val _ = assertThat(findings)
+            .extracting("message")
+            .containsExactlyInAnyOrder(
+                "The opt-in `DoNotUseApi` has been forbidden: Do not use!",
+                "The opt-in `ForbiddenApi` has been forbidden in the detekt config.",
+            )
+    }
+
+    @Test
+    fun `should report forbidden opt-in at file level`() {
+        val code = """
+            @file:OptIn(DoNotUseApi::class)
+
+            import annotations.*
+
+            fun main() {}
+        """.trimIndent()
+        val findings = ForbiddenOptIn(optInConfig).lint(code, ANNOTATION_DECLARATIONS)
+
+        val _ = assertThat(findings).singleElement()
+            .hasStartSourceLocation(1, 1)
+    }
+}
