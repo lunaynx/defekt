@@ -213,4 +213,17 @@ class UnreachableCodeSpec {
         """.trimIndent()
         assertThat(subject.lint(code)).hasSize(1)
     }
+
+    @Test
+    fun `does not report reachable safe-call let whose lambda always throws`() {
+        val code = """
+            fun comment(comments: Map<String, String>, position: String) {
+                comments[position]?.let {
+                    error("Duplicate comment: " + it)
+                }
+                println(position)
+            }
+        """.trimIndent()
+        assertThat(subject.lint(code)).isEmpty()
+    }
 }

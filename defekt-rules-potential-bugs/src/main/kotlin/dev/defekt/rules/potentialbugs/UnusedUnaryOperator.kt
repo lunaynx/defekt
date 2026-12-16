@@ -5,13 +5,11 @@ import dev.defekt.api.Config
 import dev.defekt.api.LightTreeContext
 import dev.defekt.api.Rule
 import dev.defekt.fir.utils.calleeSymbol
-import dev.defekt.fir.utils.isWhitespaceOrComment
 import dev.defekt.fir.utils.sourceTextOf
 import org.jetbrains.kotlin.KtNodeTypes
 import org.jetbrains.kotlin.KtRealSourceElementKind
 import org.jetbrains.kotlin.builtins.StandardNames
 import org.jetbrains.kotlin.com.intellij.lang.LighterASTNode
-import org.jetbrains.kotlin.com.intellij.psi.TokenType
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.declarations.FirAnonymousFunction
 import org.jetbrains.kotlin.fir.declarations.FirAnonymousInitializer
@@ -21,6 +19,7 @@ import org.jetbrains.kotlin.fir.declarations.FirNamedFunction
 import org.jetbrains.kotlin.fir.declarations.FirPropertyAccessor
 import org.jetbrains.kotlin.fir.declarations.FirVariable
 import org.jetbrains.kotlin.fir.expressions.FirAnnotation
+import org.jetbrains.kotlin.fir.expressions.FirArgumentList
 import org.jetbrains.kotlin.fir.expressions.FirBlock
 import org.jetbrains.kotlin.fir.expressions.FirCall
 import org.jetbrains.kotlin.fir.expressions.FirCatch
@@ -131,7 +130,11 @@ class UnusedUnaryOperator(config: Config) :
         var parentIndex = parentStack.size - 1
         while (parentIndex >= 0) {
             val candidate = parentStack[parentIndex]
-            if (candidate.source?.elementType == KtNodeTypes.BINARY_EXPRESSION) {
+            if (candidate is FirExpression &&
+                candidate !is FirReturnExpression &&
+                candidate.source?.kind == KtRealSourceElementKind &&
+                candidate.source?.elementType == KtNodeTypes.BINARY_EXPRESSION
+            ) {
                 current = candidate
                 parentIndex--
             } else {
@@ -195,6 +198,7 @@ class UnusedUnaryOperator(config: Config) :
             is FirReturnExpression,
             is FirThrowExpression,
             is FirAnnotation,
+            is FirArgumentList,
             is FirCall,
             is FirQualifiedAccessExpression,
             is FirExpression,
@@ -205,36 +209,39 @@ class UnusedUnaryOperator(config: Config) :
     }
 
     private fun hasPrecedingNewline(node: LighterASTNode, tree: LightTreeContext): Boolean {
-        var leaf = previousLeaf(node, tree)
-        while (leaf != null && tree.isWhitespaceOrComment(leaf)) {
-            if ((leaf.tokenType == KtTokens.WHITE_SPACE || leaf.tokenType == TokenType.WHITE_SPACE) &&
-                tree.textOf(leaf).contains('\n')
-            ) {
-                return true
+        val offset = tree.startOffset(node)
+        if (offset <= 0) return false
+        val text = tree.sourceText
+        var index = offset - 1
+        while (index >= 0) {
+            when (text[index]) {
+                '\n', '\r' -> return true
+                ' ', '\t' -> index--
+                '/' -> {
+                    // skip preceding block comments (`/* ... */`) on the same line
+                    if (index >= 1 && text[index - 1] == '*') {
+                        var commentDepth = 1
+                        index -= 2
+                        while (index >= 1 && commentDepth > 0) {
+                            when {
+                                text[index] == '/' && text[index - 1] == '*' -> {
+                                    commentDepth++
+                                    index -= 2
+                                }
+                                text[index] == '*' && text[index - 1] == '/' -> {
+                                    commentDepth--
+                                    index -= 2
+                                }
+                                else -> index--
+                            }
+                        }
+                    } else {
+                        return false
+                    }
+                }
+                else -> return false
             }
-            leaf = previousLeaf(leaf, tree)
         }
         return false
-    }
-
-    private fun previousLeaf(node: LighterASTNode, tree: LightTreeContext): LighterASTNode? {
-        var current: LighterASTNode? = node
-        while (current != null) {
-            val prevSibling = tree.previousSibling(current)
-            if (prevSibling != null) {
-                return lastLeafOf(prevSibling, tree)
-            }
-            current = tree.parent(current)
-        }
-        return null
-    }
-
-    private fun lastLeafOf(node: LighterASTNode, tree: LightTreeContext): LighterASTNode {
-        var current = node
-        while (true) {
-            val children = tree.children(current)
-            if (children.isEmpty()) return current
-            current = children.last()
-        }
     }
 }

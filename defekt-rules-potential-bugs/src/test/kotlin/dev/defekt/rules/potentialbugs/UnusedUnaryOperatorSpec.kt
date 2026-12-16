@@ -136,4 +136,32 @@ class UnusedUnaryOperatorSpec {
         val findings = subject.lint(code)
         assertThat(findings).isEmpty()
     }
+
+    @Test
+    fun `does not report negative literal in equality check or elvis inside property getter`() {
+        val code = """
+            class Sample(private val nullable: Int?) {
+                var level: Int = 0
+                    get() {
+                        when {
+                            field == -1 -> field = 1
+                        }
+                        return field
+                    }
+
+                val fallback: Int
+                    get() = nullable ?: -1
+
+                val multilineFallback: Int
+                    get() = nullable
+                        ?: -1
+
+                fun multilineEq(value: Int): Boolean =
+                    value ==
+                        -1
+            }
+        """.trimIndent()
+        val findings = subject.lint(code)
+        assertThat(findings).isEmpty()
+    }
 }
