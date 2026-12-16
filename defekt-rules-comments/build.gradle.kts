@@ -4,17 +4,17 @@ plugins {
 }
 
 dependencies {
-    compileOnly(projects.detektApi)
-    compileOnly(projects.detektPsiUtils)
-    api(libs.kotlin.analysisApiSurface)
-    implementation(libs.kotlin.analysisApiIntellijApiSurfaceComponents)
+    compileOnly(projects.defektApi)
+    compileOnly(projects.defektFirUtils)
+    compileOnly(libs.kotlin.compilerEmbeddable)
 
-    testRuntimeOnly(projects.detektPsiUtils)
-    testImplementation(projects.detektTest)
-    testImplementation(projects.detektTestAssertj)
+    testImplementation(projects.defektApi)
+    testImplementation(projects.defektFirUtils)
+    testImplementation(projects.defektTest)
+    testImplementation(projects.defektTestAssertj)
     testImplementation(libs.assertj.core)
-    testImplementation(projects.detektApi)
+    testImplementation(libs.kotlin.compilerEmbeddable)
     testCompileOnly(libs.jetbrains.annotations)
 }
 
-detektGeneratorConfig.addConfigToResources = false
+defektGeneratorConfig.addConfigToResources = false

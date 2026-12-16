@@ -1,0 +1,45 @@
+package dev.defekt.rules.comments
+
+import dev.defekt.api.Config
+import dev.defekt.api.Configuration
+import dev.defekt.api.Finding
+import dev.defekt.api.Rule
+import dev.defekt.api.config
+import org.jetbrains.kotlin.fir.declarations.FirFile
+
+/**
+ * This rule will report every Kotlin source file which doesn't have the required license header.
+ * The rule validates each Kotlin source and operates in two modes: if `licenseTemplateIsRegex = false` (or missing)
+ * the rule checks whether the input file header starts with text from `licenseTemplate` configuration option.
+ * If `licenseTemplateIsRegex = true` the rule matches the header with a regular expression produced from the passed
+ * template license.
+ */
+class AbsentOrWrongFileLicense(config: Config) : Rule(config, "License text is absent or incorrect.") {
+
+    @Configuration("Whether or not the license header template is a regex template")
+    private val licenseTemplateIsRegex: Boolean by config(false)
+
+    @Configuration("License header template")
+    private val licenseTemplate: String by config("")
+
+    private val matchesLicense: (String) -> Boolean by lazy {
+        if (licenseTemplateIsRegex) {
+            val regex = licenseTemplate.toRegex(RegexOption.MULTILINE)
+            fun matcher(text: String): Boolean = regex.find(text)?.range?.first == 0
+            ::matcher
+        } else {
+            { text -> text.startsWith(licenseTemplate) }
+        }
+    }
+
+    override fun visitFile(file: FirFile) {
+        if (!matchesLicense(fileContext.text.toString())) {
+            report(
+                Finding(
+                    entityAtPackageOrFirstDecl(file, fileContext, lightTree),
+                    "Expected license not found or incorrect in the file: ${file.name}.",
+                )
+            )
+        }
+    }
+}
